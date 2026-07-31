@@ -29,7 +29,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated NSubstitute to 6.0.0
 - Dependencies - Updated NuGet to 7.6.0
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.30.0.144632
-- Dependencies - Updated Meziantou.Analyzer to 3.0.136
+- Dependencies - Updated Meziantou.Analyzer to 3.0.137
 ### Deprecated
 ### Removed
 ### Deployment Changes
