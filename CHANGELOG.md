@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- SDK - Restored framework-dependent tool packaging for FunFair.BuildCheck under .NET SDK 10.0.400, whose new RID-specific tool packaging behaviour collided on DotnetToolSettings.xml across the project's RuntimeIdentifiers (NU5118)
 ### Changed
 - Test code now consistently uses TestBase.GetSubstitute() instead of a mix of GetSubstitute() and Substitute.For() for creating NSubstitute mocks
 - Dependencies - Updated AsyncFixer to 2.1.0
