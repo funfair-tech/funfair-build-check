@@ -1,6 +1,9 @@
 ﻿# Changelog
 All notable changes to this project will be documented in this file.
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 <!--
 Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 -->
@@ -9,9 +12,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- SDK - Restored framework-dependent tool packaging for FunFair.BuildCheck under .NET SDK 10.0.400, whose new RID-specific tool packaging behaviour collided on DotnetToolSettings.xml across the project's RuntimeIdentifiers (NU5118)
 ### Changed
 - Test code now consistently uses TestBase.GetSubstitute() instead of a mix of GetSubstitute() and Substitute.For() for creating NSubstitute mocks
-- SDK - Updated DotNet SDK to 10.0.302
 - Dependencies - Updated AsyncFixer to 2.1.0
 - Dependencies - Updated Credfeto.Enumeration to 1.2.151.2192
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.135.1491
@@ -30,6 +33,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated FunFair.Test to 6.3.7.2568
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.3.7.2568
 - Dependencies - Updated NSubstitute to 6.2.0
+- SDK - Updated DotNet SDK to 10.0.400
+- Dropped net9.0: all projects now target net10.0 only (#434)
 ### Deprecated
 ### Removed
 ### Deployment Changes
