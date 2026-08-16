@@ -30,11 +30,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - SDK - Updated DotNet SDK to 10.0.400
 - Dropped net9.0: all projects now target net10.0 only (#434)
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.12.2288
-- Dependencies - Updated Meziantou.Analyzer to 3.0.151
 - Dependencies - Updated FunFair.Test to 6.3.8.2585
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.3.8.2585
 - Dependencies - Updated Microsoft.Extensions to 10.0.11
 - Dependencies - Updated NuGet to 7.9.0
+- Dependencies - Updated Meziantou.Analyzer to 3.0.156
 ### Deprecated
 ### Removed
 ### Deployment Changes
