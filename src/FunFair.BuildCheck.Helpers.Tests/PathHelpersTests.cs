@@ -13,7 +13,7 @@ public sealed class PathHelpersTests : TestBase
     [InlineData(@"path\to/file", "path/to/file")]
     [InlineData("", "")]
     [InlineData("single", "single")]
-    public void ConvertToNativeReturnsPathWithNativeSeparators(string input, string expectedOnLinux)
+    public static void ConvertToNativeReturnsPathWithNativeSeparators(string input, string expectedOnLinux)
     {
         string expected =
             Path.DirectorySeparatorChar == '/'
