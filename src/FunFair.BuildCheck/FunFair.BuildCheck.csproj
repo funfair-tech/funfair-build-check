@@ -47,11 +47,6 @@
     <ToolCommandName>buildcheck</ToolCommandName>
     <TreatSpecificWarningsAsErrors />
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- SDK 10.0.400: RuntimeIdentifiers now trigger RID-specific tool packages on "dotnet pack", colliding on
-         DotnetToolSettings.xml across this project's RuntimeIdentifiers (NU5118). Restoring the framework-dependent
-         tool package needs UseAppHost false too, but only when no specific RuntimeIdentifier is selected, so the
-         self-contained single-file "dotnet publish -r <rid>" step (which needs its own app host) is unaffected. -->
-    <UseAppHost Condition="'$(RuntimeIdentifier)' == ''">false</UseAppHost>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <ValidateExecutableReferencesMatchSelfContained>true</ValidateExecutableReferencesMatchSelfContained>
     <WarningsAsErrors />
