@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
 ### Changed
 ### Deprecated
 ### Removed
