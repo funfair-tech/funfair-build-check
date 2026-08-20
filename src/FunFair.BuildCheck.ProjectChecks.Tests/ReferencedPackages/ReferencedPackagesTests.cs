@@ -545,6 +545,24 @@ public sealed class ReferencedPackagesTests : TestBase
         Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
     }
 
+    [Fact]
+    public async Task WhenShouldUseNSubstituteRatherThanMoqPackageLambdaProjectMoqReferenceNoErrorIsLoggedAsync()
+    {
+        // Library-only checks must still exempt AWS Lambda projects.
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><AWSProjectType>Lambda</AWSProjectType></PropertyGroup><ItemGroup><PackageReference Include=\"Moq\" Version=\"4.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<ShouldUseNSubstituteRatherThanMoqPackage> logger = new();
+        ShouldUseNSubstituteRatherThanMoqPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // ShouldUseCredfetoVersionInformationGeneratorRatherThanThisAssemblyAssemblyInfo
     // ──────────────────────────────────────────────────────────────
@@ -630,6 +648,25 @@ public sealed class ReferencedPackagesTests : TestBase
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2> logger = new();
+        ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2 check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2LambdaProjectMatchErrorIsLoggedAsync()
+    {
+        // A check that opted into ProjectType.Exe coverage must not be silently defeated by the
+        // AWS Lambda exemption, which only makes sense for checks that never cover Exe-shaped projects.
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><AWSProjectType>Lambda</AWSProjectType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
