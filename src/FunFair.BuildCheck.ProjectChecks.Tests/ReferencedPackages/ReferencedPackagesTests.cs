@@ -527,6 +527,24 @@ public sealed class ReferencedPackagesTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
+    [Fact]
+    public async Task WhenShouldUseNSubstituteRatherThanMoqPackageExeProjectMoqReferenceNoErrorIsLoggedAsync()
+    {
+        // Library-only checks must still exempt Exe projects after the ProjectType flags refactor.
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"Moq\" Version=\"4.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<ShouldUseNSubstituteRatherThanMoqPackage> logger = new();
+        ShouldUseNSubstituteRatherThanMoqPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // ShouldUseCredfetoVersionInformationGeneratorRatherThanThisAssemblyAssemblyInfo
     // ──────────────────────────────────────────────────────────────

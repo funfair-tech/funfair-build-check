@@ -8,6 +8,7 @@ public sealed class ShouldUseAbstractionsFileProvidersPackage : ShouldUseAlterna
         : base(
             matchPackageId: "Microsoft.Extensions.FileProviders",
             usePackageId: "Microsoft.Extensions.FileProviders.Abstractions",
+            projectType: ProjectType.Library,
             logger: logger
         ) { }
 }

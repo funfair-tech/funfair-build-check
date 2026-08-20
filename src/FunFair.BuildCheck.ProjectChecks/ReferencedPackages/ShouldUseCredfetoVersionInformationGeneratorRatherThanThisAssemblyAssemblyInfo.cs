@@ -11,6 +11,7 @@ public sealed class ShouldUseCredfetoVersionInformationGeneratorRatherThanThisAs
         : base(
             matchPackageId: "ThisAssembly.AssemblyInfo",
             usePackageId: "Credfeto.Version.Information.Generator",
+            projectType: ProjectType.Library,
             logger: logger
         ) { }
 }
