@@ -47,12 +47,16 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
             return ValueTask.CompletedTask;
         }
 
-        string? awsProjectType = project.GetAwsProjectType();
-
-        if (awsProjectType is not null && StringComparer.OrdinalIgnoreCase.Equals(x: awsProjectType, y: "Lambda"))
+        if (!this._projectType.HasFlag(ProjectType.Exe))
         {
-            // Lambdas are effectively executables so can use whatever they want.
-            return ValueTask.CompletedTask;
+            string? awsProjectType = project.GetAwsProjectType();
+
+            if (awsProjectType is not null && StringComparer.OrdinalIgnoreCase.Equals(x: awsProjectType, y: "Lambda"))
+            {
+                // Lambdas are effectively executables so can use whatever they want,
+                // unless this check has explicitly opted into covering Exe-shaped projects.
+                return ValueTask.CompletedTask;
+            }
         }
 
         if (this.ShouldExclude(project: project, logger: this.Logger))
