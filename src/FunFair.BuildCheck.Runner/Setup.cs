@@ -66,6 +66,12 @@ internal static class Setup
             .AddProjectCheck<ShouldUseAbstractionsLoggingPackage>()
             .AddProjectCheck<ShouldUseNSubstituteRatherThanMoqPackage>()
             .AddProjectCheck<ShouldUseCredfetoVersionInformationGeneratorRatherThanThisAssemblyAssemblyInfo>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpV2>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpOff>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3Aot>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3AotMtpOff>()
             .AddProjectCheck<UsingJwtAuthenticationMustIncludeIdentityModelJwt>();
     }
 

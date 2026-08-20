@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Add 6 project checks flagging xunit v3 test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package
 ### Fixed
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
