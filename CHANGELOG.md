@@ -17,6 +17,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.13.2323
 - Dependencies - Updated Meziantou.Analyzer to 3.0.173
+- ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
 ### Deprecated
 ### Removed
 ### Deployment Changes

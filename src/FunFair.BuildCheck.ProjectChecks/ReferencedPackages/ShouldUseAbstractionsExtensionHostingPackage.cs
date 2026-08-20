@@ -8,6 +8,7 @@ public sealed class ShouldUseAbstractionsExtensionHostingPackage : ShouldUseAlte
         : base(
             matchPackageId: "Microsoft.Extensions.Hosting",
             usePackageId: "Microsoft.Extensions.Hosting.Abstractions",
+            projectType: ProjectType.Library,
             logger: logger
         ) { }
 }
