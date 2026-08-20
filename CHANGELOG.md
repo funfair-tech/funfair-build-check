@@ -15,6 +15,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 - Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
 ### Changed
+- Dependencies - Updated FunFair.Test.Common and FunFair.Test.Source.Generator to 6.4.0.2617, using the new AOT-compatible xunit.v3.aot.mtp-v2 test host package
 ### Deprecated
 ### Removed
 ### Deployment Changes
