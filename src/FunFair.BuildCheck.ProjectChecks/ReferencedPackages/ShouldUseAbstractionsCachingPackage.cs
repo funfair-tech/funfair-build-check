@@ -10,6 +10,7 @@ public sealed class ShouldUseAbstractionsCachingPackage : ShouldUseAlternatePack
         : base(
             matchPackageId: "Microsoft.Extensions.Caching.Memory",
             usePackageId: "Microsoft.Extensions.Caching.Abstractions",
+            projectType: ProjectType.Library,
             logger: logger
         ) { }
 

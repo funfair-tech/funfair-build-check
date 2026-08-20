@@ -8,6 +8,7 @@ public sealed class ShouldUseAbstractionsLoggingPackage : ShouldUseAlternatePack
         : base(
             matchPackageId: "Microsoft.Extensions.Logging",
             usePackageId: "Microsoft.Extensions.Logging.Abstractions",
+            projectType: ProjectType.Library,
             logger: logger
         ) { }
 }

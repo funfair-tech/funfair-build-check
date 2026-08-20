@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
+- ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
 ### Deprecated
 ### Removed
 ### Deployment Changes
