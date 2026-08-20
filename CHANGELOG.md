@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Add 6 project checks flagging xunit v3 test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package
 ### Fixed
 ### Changed
 - ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
