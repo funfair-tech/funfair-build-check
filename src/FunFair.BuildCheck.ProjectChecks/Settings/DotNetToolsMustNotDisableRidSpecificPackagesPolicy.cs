@@ -48,18 +48,14 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicy : IProjec
 
     private static bool IsRidSpecificToolPackagesDisabled(in ProjectContext project)
     {
-        string? value = project.GetProperty("CreateRidSpecificToolPackages");
-
-        return value is not null && StringComparer.OrdinalIgnoreCase.Equals(x: value, y: "false");
+        return StringComparer.OrdinalIgnoreCase.Equals(
+            x: project.GetProperty("CreateRidSpecificToolPackages"),
+            y: "false"
+        );
     }
 
     private static bool HasRuntimeIdentifiers(in ProjectContext project)
     {
-        bool hasRuntimeIdentifiers = Array.Exists(
-            project.GetRuntimeIdentifiers().Split(";"),
-            match: static item => !string.IsNullOrWhiteSpace(item)
-        );
-
-        return hasRuntimeIdentifiers || project.HasProperty("RuntimeIdentifier");
+        return project.HasProperty("RuntimeIdentifiers") || project.HasProperty("RuntimeIdentifier");
     }
 }
