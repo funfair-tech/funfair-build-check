@@ -113,6 +113,7 @@ internal static class Setup
         return services
             .AddProjectCheck<DescriptionMetadata>()
             .AddProjectCheck<DotNetToolsMustBePublishablePolicy>()
+            .AddProjectCheck<DotNetToolsMustNotDisableRidSpecificPackagesPolicy>()
             .AddProjectCheck<SymbolPackageFormatPolicy>()
             .AddProjectCheck<ImportCommonProps>()
             .AddProjectCheck<IsTransformWebConfigDisabledShouldBeTrueForWebLibraryProjects>()

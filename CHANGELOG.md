@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check: flags dotnet-tool projects that set CreateRidSpecificToolPackages to false while still declaring RuntimeIdentifiers/RuntimeIdentifier, which silently stops RID-specific tool packages being produced
 ### Fixed
 - Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
 ### Changed
