@@ -69,8 +69,11 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
     }
 
     [Fact]
-    public Task WhenToolProjectWithCreateRidSpecificToolPackagesFalseAndSingularRuntimeIdentifierErrorIsLoggedAsync()
+    public Task WhenToolProjectWithCreateRidSpecificToolPackagesFalseAndSingularRuntimeIdentifierNoErrorIsLoggedAsync()
     {
+        // Singular RuntimeIdentifier does not feed the SDK's CreateRidSpecificToolPackages default
+        // (see Microsoft.NET.PackTool.targets: only ToolPackageRuntimeIdentifiers/RuntimeIdentifiers do),
+        // so it must not be treated as a trigger for this check.
         ProjectContext project = BuildProjectContext(
             name: "MyTool.csproj",
             csproj: """
@@ -79,6 +82,25 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
                 <PackAsTool>true</PackAsTool>
                 <CreateRidSpecificToolPackages>false</CreateRidSpecificToolPackages>
                 <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+              </PropertyGroup>
+            </Project>
+            """
+        );
+
+        return this.RunCheckAsync(project, expectError: false);
+    }
+
+    [Fact]
+    public Task WhenToolProjectWithCreateRidSpecificToolPackagesFalseAndToolPackageRuntimeIdentifiersErrorIsLoggedAsync()
+    {
+        ProjectContext project = BuildProjectContext(
+            name: "MyTool.csproj",
+            csproj: """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <PackAsTool>true</PackAsTool>
+                <CreateRidSpecificToolPackages>false</CreateRidSpecificToolPackages>
+                <ToolPackageRuntimeIdentifiers>linux-x64;win-x64</ToolPackageRuntimeIdentifiers>
               </PropertyGroup>
             </Project>
             """

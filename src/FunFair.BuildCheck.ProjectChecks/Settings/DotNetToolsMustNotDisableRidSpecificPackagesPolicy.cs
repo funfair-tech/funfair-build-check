@@ -31,7 +31,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicy : IProjec
             return ValueTask.CompletedTask;
         }
 
-        if (HasRuntimeIdentifiers(project))
+        if (HasToolPackageRuntimeIdentifiers(project))
         {
             this._logger.MustNotDisableRidSpecificPackages(project.Name);
         }
@@ -54,8 +54,13 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicy : IProjec
         );
     }
 
-    private static bool HasRuntimeIdentifiers(in ProjectContext project)
+    // Matches the SDK's own _UserSpecifiedToolPackageRids computation in
+    // Microsoft.NET.PackTool.targets: ToolPackageRuntimeIdentifiers, falling back to
+    // RuntimeIdentifiers, is what determines whether RID-specific tool packages are produced.
+    // The singular RuntimeIdentifier is not part of that computation, so it is deliberately
+    // not checked here.
+    private static bool HasToolPackageRuntimeIdentifiers(in ProjectContext project)
     {
-        return project.HasProperty("RuntimeIdentifiers") || project.HasProperty("RuntimeIdentifier");
+        return project.HasProperty("ToolPackageRuntimeIdentifiers") || project.HasProperty("RuntimeIdentifiers");
     }
 }
