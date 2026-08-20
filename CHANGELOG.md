@@ -11,17 +11,22 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check: flags dotnet-tool projects that set CreateRidSpecificToolPackages to false while still declaring RuntimeIdentifiers/ToolPackageRuntimeIdentifiers, which silently stops RID-specific tool packages being produced
 ### Fixed
-- Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
 ### Changed
-- Dependencies - Updated FunFair.Test.Common and FunFair.Test.Source.Generator to 6.4.0.2617, using the new AOT-compatible xunit.v3.aot.mtp-v2 test host package
 ### Deprecated
 ### Removed
 ### Deployment Changes
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+## [474.2.11] - 2026-08-20
+### Added
+- Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check: flags dotnet-tool projects that set CreateRidSpecificToolPackages to false while still declaring RuntimeIdentifiers/ToolPackageRuntimeIdentifiers, which silently stops RID-specific tool packages being produced
+### Fixed
+- Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
+### Changed
+- Dependencies - Updated FunFair.Test.Common and FunFair.Test.Source.Generator to 6.4.0.2617, using the new AOT-compatible xunit.v3.aot.mtp-v2 test host package
+
 ## [474.2.10] - 2026-08-19
 ### Fixed
 - SDK - Restored framework-dependent tool packaging for FunFair.BuildCheck under .NET SDK 10.0.400, whose new RID-specific tool packaging behaviour collided on DotnetToolSettings.xml across the project's RuntimeIdentifiers (NU5118)
