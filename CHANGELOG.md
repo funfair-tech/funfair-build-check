@@ -11,8 +11,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- Add 6 project checks flagging xunit v3 test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package
 ### Fixed
+- Fix pre-existing IDE1006/IDE0022 naming and style violations surfaced by the FunFair.CodeAnalysis 7.2.13.2323 bump (SCREAMING_CASE const field naming, block-bodied test methods)
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
