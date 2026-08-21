@@ -8,7 +8,7 @@ public sealed class ShouldUseAbstractionsConfigurationPackage : ShouldUseAlterna
         : base(
             matchPackageId: "Microsoft.Extensions.Configuration",
             usePackageId: "Microsoft.Extensions.Configuration.Abstractions",
-            projectType: ProjectType.Library,
+            projectType: ProjectType.LIBRARY,
             logger: logger
         ) { }
 }

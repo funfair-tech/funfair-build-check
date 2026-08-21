@@ -640,11 +640,10 @@ public sealed class ReferencedPackagesTests : TestBase
     }
 
     [Fact]
-    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2ExeProjectMatchErrorIsLoggedAsync()
+    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2ExeProjectMatchNoErrorIsLoggedAsync()
     {
-        // Proves the ProjectType.Library | ProjectType.Exe flags actually cover Exe projects,
-        // unlike the Library-only checks (e.g. test projects using UseMicrosoftTestingPlatformRunner
-        // are OutputType=Exe, which is exactly where xunit packages are referenced).
+        // Legacy xunit v2 test projects were Library-output (pre-MTP/VSTest style), so this check
+        // is Library-only, unlike the xunit v3 variant checks below which are Exe-only.
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.0\" /></ItemGroup></Project>"
@@ -656,14 +655,13 @@ public sealed class ReferencedPackagesTests : TestBase
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
     }
 
     [Fact]
-    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2LambdaProjectMatchErrorIsLoggedAsync()
+    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2LambdaProjectMatchNoErrorIsLoggedAsync()
     {
-        // A check that opted into ProjectType.Exe coverage must not be silently defeated by the
-        // AWS Lambda exemption, which only makes sense for checks that never cover Exe-shaped projects.
+        // Library-only checks must still exempt AWS Lambda projects.
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><AWSProjectType>Lambda</AWSProjectType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.0\" /></ItemGroup></Project>"
@@ -675,7 +673,7 @@ public sealed class ReferencedPackagesTests : TestBase
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -687,7 +685,7 @@ public sealed class ReferencedPackagesTests : TestBase
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -702,9 +700,49 @@ public sealed class ReferencedPackagesTests : TestBase
     [Fact]
     public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3ExeProjectMatchErrorIsLoggedAsync()
     {
+        // Proves ProjectType.EXE actually covers Exe projects: test projects using
+        // UseMicrosoftTestingPlatformRunner are OutputType=Exe, which is exactly where
+        // xunit v3 packages are referenced.
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3\" Version=\"4.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3> logger = new();
+        ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3 check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3LibraryProjectMatchNoErrorIsLoggedAsync()
+    {
+        // Exe-only checks must not fire on Library-output projects.
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3\" Version=\"4.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3> logger = new();
+        ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3 check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3ExeLambdaProjectMatchErrorIsLoggedAsync()
+    {
+        // A check that opted into ProjectType.EXE coverage must not be silently defeated by the
+        // AWS Lambda exemption, which only makes sense for checks that never cover Exe-shaped projects.
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><AWSProjectType>Lambda</AWSProjectType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -725,7 +763,7 @@ public sealed class ReferencedPackagesTests : TestBase
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -763,7 +801,7 @@ public sealed class ReferencedPackagesTests : TestBase
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -801,7 +839,7 @@ public sealed class ReferencedPackagesTests : TestBase
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -839,7 +877,7 @@ public sealed class ReferencedPackagesTests : TestBase
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 

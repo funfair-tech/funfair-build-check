@@ -10,7 +10,7 @@ public sealed class ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpV2 : Should
         : base(
             matchPackageId: "xunit.v3.mtp-v2",
             usePackageId: "xunit.v3.aot.mtp-v2",
-            projectType: ProjectType.Library | ProjectType.Exe,
+            projectType: ProjectType.EXE,
             logger: logger
         ) { }
 }
