@@ -17,23 +17,28 @@ namespace FunFair.BuildCheck.Runner.Tests.Services;
 public sealed class TrackingLoggerTests : TestBase
 {
     [Fact]
-    public Task ErrorsStartsAtZeroAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task ErrorsStartsAtZeroAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) => Assert.Equal(expected: 0, actual: logger.Errors)
         );
+    }
 
     [Fact]
-    public Task IsErroredIsFalseWhenNoErrorsLoggedAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task IsErroredIsFalseWhenNoErrorsLoggedAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) =>
                 Assert.False(logger.IsErrored, userMessage: "IsErrored should be false when no errors have been logged")
         );
+    }
 
     [Fact]
-    public Task IsErroredIsTrueAfterErrorIsLoggedAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task IsErroredIsTrueAfterErrorIsLoggedAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) =>
             {
@@ -41,10 +46,12 @@ public sealed class TrackingLoggerTests : TestBase
                 Assert.True(logger.IsErrored, userMessage: "IsErrored should be true after an error has been logged");
             }
         );
+    }
 
     [Fact]
-    public Task LogWithDebugLevelDoesNotForwardToInnerLoggerAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task LogWithDebugLevelDoesNotForwardToInnerLoggerAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, inner) =>
             {
@@ -52,10 +59,12 @@ public sealed class TrackingLoggerTests : TestBase
                 Assert.Empty(inner.Levels);
             }
         );
+    }
 
     [Fact]
-    public Task LogWithWarningWhenWarningsAsErrorsTreatsWarningAsErrorAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task LogWithWarningWhenWarningsAsErrorsTreatsWarningAsErrorAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: true,
             (logger, inner) =>
             {
@@ -64,12 +73,14 @@ public sealed class TrackingLoggerTests : TestBase
                 Assert.Contains(LogLevel.Error, inner.Levels);
             }
         );
+    }
 
     [Theory]
     [InlineData(LogLevel.Error)]
     [InlineData(LogLevel.Critical)]
-    public Task LogWithErrorOrCriticalLevelIncrementsErrorsCountAsync(LogLevel logLevel) =>
-        this.WithTrackingLoggerAsync(
+    public Task LogWithErrorOrCriticalLevelIncrementsErrorsCountAsync(LogLevel logLevel)
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) =>
             {
@@ -77,14 +88,17 @@ public sealed class TrackingLoggerTests : TestBase
                 Assert.Equal(expected: 1, actual: logger.Errors);
             }
         );
+    }
 
     [Fact]
-    public Task IsEnabledReturnsFalseForDebugLevelAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task IsEnabledReturnsFalseForDebugLevelAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) =>
                 Assert.False(logger.IsEnabled(LogLevel.Debug), userMessage: "Debug log level should be disabled")
         );
+    }
 
     [Theory]
     [InlineData(LogLevel.Trace)]
@@ -92,15 +106,18 @@ public sealed class TrackingLoggerTests : TestBase
     [InlineData(LogLevel.Warning)]
     [InlineData(LogLevel.Error)]
     [InlineData(LogLevel.Critical)]
-    public Task IsEnabledReturnsTrueForNonDebugLogLevelsAsync(LogLevel logLevel) =>
-        this.WithTrackingLoggerAsync(
+    public Task IsEnabledReturnsTrueForNonDebugLogLevelsAsync(LogLevel logLevel)
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) => Assert.True(logger.IsEnabled(logLevel), userMessage: "Non-debug log level should be enabled")
         );
+    }
 
     [Fact]
-    public Task BeginScopeReturnedScopeCanBeDisposedAsync() =>
-        this.WithTrackingLoggerAsync(
+    public Task BeginScopeReturnedScopeCanBeDisposedAsync()
+    {
+        return this.WithTrackingLoggerAsync(
             warningsAsErrors: false,
             (logger, _) =>
             {
@@ -108,6 +125,7 @@ public sealed class TrackingLoggerTests : TestBase
                 Assert.NotNull(scope);
             }
         );
+    }
 
     private async Task WithTrackingLoggerAsync(bool warningsAsErrors, Action<ITrackingLogger, CapturingLogger> action)
     {

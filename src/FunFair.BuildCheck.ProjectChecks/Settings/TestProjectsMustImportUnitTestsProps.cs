@@ -9,7 +9,7 @@ namespace FunFair.BuildCheck.ProjectChecks.Settings;
 
 public sealed class TestProjectsMustImportUnitTestsProps : IProjectCheck
 {
-    private const string UnitTestsPropsImport = "$(SolutionDir)UnitTests.props";
+    private const string UNIT_TESTS_PROPS_IMPORT = "$(SolutionDir)UnitTests.props";
 
     private readonly ILogger<TestProjectsMustImportUnitTestsProps> _logger;
 
@@ -30,11 +30,11 @@ public sealed class TestProjectsMustImportUnitTestsProps : IProjectCheck
             return ValueTask.CompletedTask;
         }
 
-        if (!project.HasProjectImport(UnitTestsPropsImport))
+        if (!project.HasProjectImport(UNIT_TESTS_PROPS_IMPORT))
         {
             this._logger.TestProjectShouldImportUnitTestsProps(
                 projectName: project.Name,
-                projectImport: UnitTestsPropsImport
+                projectImport: UNIT_TESTS_PROPS_IMPORT
             );
         }
 
