@@ -38,8 +38,8 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
 
         string outputType = project.GetOutputType();
         ProjectType currentProjectType = StringComparer.OrdinalIgnoreCase.Equals(x: outputType, y: "Exe")
-            ? ProjectType.Exe
-            : ProjectType.Library;
+            ? ProjectType.EXE
+            : ProjectType.LIBRARY;
 
         if (!this._projectType.HasFlag(currentProjectType))
         {
@@ -47,7 +47,7 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
             return ValueTask.CompletedTask;
         }
 
-        if (!this._projectType.HasFlag(ProjectType.Exe))
+        if (!this._projectType.HasFlag(ProjectType.EXE))
         {
             string? awsProjectType = project.GetAwsProjectType();
 

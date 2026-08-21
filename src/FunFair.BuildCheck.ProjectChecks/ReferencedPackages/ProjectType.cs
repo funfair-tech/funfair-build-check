@@ -5,6 +5,6 @@ namespace FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 [Flags]
 public enum ProjectType
 {
-    Library = 1,
-    Exe = 2,
+    LIBRARY = 1,
+    EXE = 2,
 }

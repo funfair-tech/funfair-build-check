@@ -16,7 +16,7 @@ public sealed class ShouldUseAbstractionsDependencyInjectionPackage : ShouldUseA
         : base(
             matchPackageId: "Microsoft.Extensions.DependencyInjection",
             usePackageId: "Microsoft.Extensions.DependencyInjection.Abstractions",
-            projectType: ProjectType.Library,
+            projectType: ProjectType.LIBRARY,
             logger: logger
         )
     {
