@@ -12,11 +12,18 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
 {
     private readonly string _matchPackageId;
     private readonly string _usePackageId;
+    private readonly ProjectType _projectType;
 
-    protected ShouldUseAlternatePackage(string matchPackageId, string usePackageId, ILogger logger)
+    protected ShouldUseAlternatePackage(
+        string matchPackageId,
+        string usePackageId,
+        ProjectType projectType,
+        ILogger logger
+    )
     {
         this._matchPackageId = matchPackageId;
         this._usePackageId = usePackageId;
+        this._projectType = projectType;
         this.Logger = logger;
     }
 
@@ -30,19 +37,28 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
         }
 
         string outputType = project.GetOutputType();
+        ProjectType currentProjectType = StringComparer.OrdinalIgnoreCase.Equals(x: outputType, y: "Exe")
+            ? ProjectType.EXE
+            : ProjectType.LIBRARY;
 
-        if (StringComparer.OrdinalIgnoreCase.Equals(x: outputType, y: "Exe"))
+        if (!this._projectType.HasFlag(currentProjectType))
         {
-            // Executables can use whatever they want.
+            // This check does not apply to this kind of project.
             return ValueTask.CompletedTask;
         }
 
-        string? awsProjectType = project.GetAwsProjectType();
+        bool checkCoversExeShapedProjects = this._projectType.HasFlag(ProjectType.EXE);
 
-        if (awsProjectType is not null && StringComparer.OrdinalIgnoreCase.Equals(x: awsProjectType, y: "Lambda"))
+        if (!checkCoversExeShapedProjects)
         {
-            // Lambdas are effectively executables so can use whatever they want.
-            return ValueTask.CompletedTask;
+            string? awsProjectType = project.GetAwsProjectType();
+
+            if (awsProjectType is not null && StringComparer.OrdinalIgnoreCase.Equals(x: awsProjectType, y: "Lambda"))
+            {
+                // Lambdas are effectively executables so can use whatever they want,
+                // unless this check has explicitly opted into covering Exe-shaped projects.
+                return ValueTask.CompletedTask;
+            }
         }
 
         if (this.ShouldExclude(project: project, logger: this.Logger))

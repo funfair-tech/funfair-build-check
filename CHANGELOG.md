@@ -11,7 +11,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Add 6 project checks flagging legacy xunit test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package; xunit (v2) is checked on Library-output test projects, the xunit.v3 variants on Exe-output test projects (UseMicrosoftTestingPlatformRunner)
 ### Fixed
+- Fix pre-existing IDE1006/IDE0022 naming and style violations surfaced by the FunFair.CodeAnalysis 7.2.13.2323 bump (SCREAMING_CASE const field naming, block-bodied test methods)
+- Fix PH2071 (duplicate code shape) false positive between Setup.cs's ProjectReferences and StaticCodeAnalysis methods, surfaced by the newer Philips.CodeAnalysis.DuplicateCodeAnalyzer version, matching the existing suppression pattern already used for the other two similarly-shaped registration methods
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
@@ -20,6 +23,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.177
 - Dependencies - Updated Roslynator.Analyzers to 5.0.0
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.33.0.1635
+- ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
+- Extract the Exe-coverage guard in ShouldUseAlternatePackage into a named local (checkCoversExeShapedProjects) for readability
 ### Deprecated
 ### Removed
 ### Deployment Changes

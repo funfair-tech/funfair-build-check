@@ -52,6 +52,11 @@ internal static class Setup
             .AddProjectCheck<ShouldNotRemoveFromCompilation>();
     }
 
+    [SuppressMessage(
+        category: "Philips.CodeAnalysis.DuplicateCodeAnalyzer",
+        checkId: "PH2071: Duplicate code shape",
+        Justification = "Registering Analyzers"
+    )]
     private static IServiceCollection ProjectReferences(this IServiceCollection services)
     {
         return services
@@ -66,6 +71,12 @@ internal static class Setup
             .AddProjectCheck<ShouldUseAbstractionsLoggingPackage>()
             .AddProjectCheck<ShouldUseNSubstituteRatherThanMoqPackage>()
             .AddProjectCheck<ShouldUseCredfetoVersionInformationGeneratorRatherThanThisAssemblyAssemblyInfo>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV2>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpV2>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpOff>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3Aot>()
+            .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3AotMtpOff>()
             .AddProjectCheck<UsingJwtAuthenticationMustIncludeIdentityModelJwt>();
     }
 

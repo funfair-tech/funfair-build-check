@@ -12,7 +12,7 @@ namespace FunFair.BuildCheck.Tests.Settings;
 
 public sealed class TestProjectsMustImportUnitTestsPropsTests : TestBase
 {
-    private const string UnitTestsImport = "$(SolutionDir)UnitTests.props";
+    private const string UNIT_TESTS_IMPORT = "$(SolutionDir)UnitTests.props";
 
     [Fact]
     public async Task TestProjectWithImportProducesNoErrorAsync()
@@ -58,7 +58,7 @@ public sealed class TestProjectsMustImportUnitTestsPropsTests : TestBase
 
         CapturedLogEntry entry = Assert.Single(collection: logger.Entries, predicate: e => e.Level == LogLevel.Error);
         Assert.Contains(
-            expectedSubstring: UnitTestsImport,
+            expectedSubstring: UNIT_TESTS_IMPORT,
             actualString: entry.Message,
             comparisonType: StringComparison.Ordinal
         );
