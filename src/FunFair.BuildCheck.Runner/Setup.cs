@@ -52,6 +52,11 @@ internal static class Setup
             .AddProjectCheck<ShouldNotRemoveFromCompilation>();
     }
 
+    [SuppressMessage(
+        category: "Philips.CodeAnalysis.DuplicateCodeAnalyzer",
+        checkId: "PH2071: Duplicate code shape",
+        Justification = "Registering Analyzers"
+    )]
     private static IServiceCollection ProjectReferences(this IServiceCollection services)
     {
         return services
