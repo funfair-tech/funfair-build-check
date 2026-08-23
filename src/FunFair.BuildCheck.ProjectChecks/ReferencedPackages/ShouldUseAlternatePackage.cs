@@ -47,7 +47,9 @@ public abstract class ShouldUseAlternatePackage : IProjectCheck
             return ValueTask.CompletedTask;
         }
 
-        if (!this._projectType.HasFlag(ProjectType.EXE))
+        bool checkCoversExeShapedProjects = this._projectType.HasFlag(ProjectType.EXE);
+
+        if (!checkCoversExeShapedProjects)
         {
             string? awsProjectType = project.GetAwsProjectType();
 
