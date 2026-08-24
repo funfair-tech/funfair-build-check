@@ -1,0 +1,89 @@
+using System.Threading.Tasks;
+using System.Xml;
+using FunFair.BuildCheck.Interfaces;
+using FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
+using FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
+using FunFair.Test.Common;
+using Microsoft.Extensions.Logging;
+using Xunit;
+
+namespace FunFair.BuildCheck.ProjectChecks.Tests.ReferencedPackages;
+
+public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
+{
+    // EventIds from MustHaveIncludeAssetsOnPackageReferenceLoggingExtensions.
+    private const int EVENT_ID_MISSING_INCLUDE_ASSETS = 0;
+    private const int EVENT_ID_INCLUDE_ASSETS_DOES_NOT_MATCH = 1;
+
+    [Theory]
+    // Correct default value.
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" IncludeAssets=\"compile;runtime\" />")]
+    // Comparison is order-independent: "runtime;compile" is equivalent to "compile;runtime".
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" IncludeAssets=\"runtime;compile\" />")]
+    // IncludeAssets declared as a child element rather than an attribute is honoured too.
+    [InlineData(
+        "<PackageReference Include=\"SomePackage\" Version=\"1.0.0\"><IncludeAssets>compile;runtime</IncludeAssets></PackageReference>"
+    )]
+    // PrivateAssets="All" + ExcludeAssets="runtime" together mark this as an analyzer-style
+    // reference, exempt from the IncludeAssets policy even with no IncludeAssets present.
+    [InlineData(
+        "<PackageReference Include=\"SomeAnalyzer\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime\" />"
+    )]
+    // Per-package override: this package requires "all" rather than the default value.
+    [InlineData("<PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" IncludeAssets=\"all\" />")]
+    [InlineData("<PackageReference Include=\"LibGit2Sharp\" Version=\"1.0.0\" IncludeAssets=\"all\" />")]
+    public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
+
+        Assert.DoesNotContain(collection: entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Theory]
+    // Missing IncludeAssets entirely.
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" />")]
+    // Whitespace-only IncludeAssets is treated the same as missing.
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" IncludeAssets=\"  \" />")]
+    // Only one of the two exemption attributes is present, so the package is still checked
+    // and, with no IncludeAssets present, is reported as missing rather than exempt.
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" PrivateAssets=\"All\" />")]
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" ExcludeAssets=\"runtime\" />")]
+    public async Task WhenPackageReferenceIsMissingIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
+
+        Assert.Contains(entries, e => e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS);
+    }
+
+    [Theory]
+    // Wrong default value.
+    [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" IncludeAssets=\"all\" />")]
+    // "compile;runtime" is the wrong value for packages with an "all" override.
+    [InlineData(
+        "<PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData("<PackageReference Include=\"LibGit2Sharp\" Version=\"1.0.0\" IncludeAssets=\"compile;runtime\" />")]
+    public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
+
+        Assert.Contains(
+            entries,
+            e => e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_INCLUDE_ASSETS_DOES_NOT_MATCH
+        );
+    }
+
+    private async Task<CapturedLogEntry[]> RunCheckAsync(string packageReferenceXml)
+    {
+        XmlDocument doc = new();
+        doc.LoadXml($"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>{packageReferenceXml}</ItemGroup></Project>");
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveIncludeAssetsOnPackageReference> logger = new();
+        MustHaveIncludeAssetsOnPackageReference check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        return [.. logger.Entries];
+    }
+}
