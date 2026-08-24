@@ -41,6 +41,8 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [Theory]
     // Missing IncludeAssets entirely.
     [InlineData("SomePackage", "")]
+    // Whitespace-only IncludeAssets is treated the same as missing.
+    [InlineData("SomePackage", "IncludeAssets=\"  \"")]
     // Wrong default value.
     [InlineData("SomePackage", "IncludeAssets=\"all\"")]
     // Only one of the two exemption attributes is present, so the package is still checked.

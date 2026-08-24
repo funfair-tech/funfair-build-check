@@ -53,7 +53,7 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
         string expected = GetExpectedIncludeAssets(package.Id);
         string? includeAssets = package.GetAttributeOrElement("IncludeAssets");
 
-        if (string.IsNullOrEmpty(includeAssets))
+        if (string.IsNullOrWhiteSpace(includeAssets))
         {
             this._logger.MissingIncludeAssets(projectName: projectName, packageId: package.Id, expected: expected);
 
