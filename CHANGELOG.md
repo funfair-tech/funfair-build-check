@@ -16,6 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 - Fix pre-existing IDE1006/IDE0022 naming and style violations surfaced by the FunFair.CodeAnalysis 7.2.13.2323 bump (SCREAMING_CASE const field naming, block-bodied test methods)
 - Fix PH2071 (duplicate code shape) false positive between Setup.cs's ProjectReferences and StaticCodeAnalysis methods, surfaced by the newer Philips.CodeAnalysis.DuplicateCodeAnalyzer version, matching the existing suppression pattern already used for the other two similarly-shaped registration methods
+- Add explicit IncludeAssets to this repo's own PackageReference elements, bringing it into compliance with the new MustHaveIncludeAssetsOnPackageReference check and the existing convention already used in other FunFair repos (e.g. funfair-build-version)
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
