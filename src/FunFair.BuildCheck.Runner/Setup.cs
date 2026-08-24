@@ -60,6 +60,7 @@ internal static class Setup
     private static IServiceCollection ProjectReferences(this IServiceCollection services)
     {
         return services
+            .AddProjectCheck<MustHaveIncludeAssetsOnPackageReference>()
             .AddProjectCheck<MustHaveSourceLinkPackage>()
             .AddProjectCheck<MustNotReferenceMicrosoftVisualStudioThreading>()
             .AddProjectCheck<ShouldNotReferenceAllMetaPackagesInPackableProjects>()
