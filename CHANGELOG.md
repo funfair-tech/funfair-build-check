@@ -11,6 +11,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+### Fixed
+### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+## [474.2.12] - 2026-08-24
+### Added
 - Add 6 project checks flagging legacy xunit test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package; xunit (v2) is checked on Library-output test projects, the xunit.v3 variants on Exe-output test projects (UseMicrosoftTestingPlatformRunner)
 - Added a project check enforcing an IncludeAssets policy on PackageReference elements, exempting analyzer-style references
 ### Fixed
@@ -27,12 +37,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.33.0.1635
 - ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
 - Extract the Exe-coverage guard in ShouldUseAlternatePackage into a named local (checkCoversExeShapedProjects) for readability
-### Deprecated
-### Removed
-### Deployment Changes
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
+
 ## [474.2.11] - 2026-08-20
 ### Added
 - Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check: flags dotnet-tool projects that set CreateRidSpecificToolPackages to false while still declaring RuntimeIdentifiers/ToolPackageRuntimeIdentifiers, which silently stops RID-specific tool packages being produced
