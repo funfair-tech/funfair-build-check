@@ -41,6 +41,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.CodeAnalysis.CSharp.Workspaces\" Version=\"5.9.0\" IncludeAssets=\"compile;runtime;build;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.9.0\" IncludeAssets=\"compile;runtime;build;buildTransitive\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -81,6 +84,11 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     )]
     [InlineData(
         "<PackageReference Include=\"Microsoft.CodeAnalysis.CSharp.Workspaces\" Version=\"5.9.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for Microsoft.NET.Test.Sdk; it also needs
+    // "build;buildTransitive" to keep its TestHost/CodeCoverage targets wired in.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.9.0\" IncludeAssets=\"compile;runtime\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
