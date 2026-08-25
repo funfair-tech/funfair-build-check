@@ -12,8 +12,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
-- MustHaveIncludeAssetsOnPackageReference now requires build and buildTransitive assets for Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.CSharp.Workspaces package references, since narrowing them to the default drops the RS10xx analyzer-usage-correctness rules
 ### Changed
 ### Deprecated
 ### Removed
@@ -21,6 +19,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+## [474.2.13] - 2026-08-25
+### Fixed
+- MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
+- MustHaveIncludeAssetsOnPackageReference now requires build and buildTransitive assets for Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.CSharp.Workspaces package references, since narrowing them to the default drops the RS10xx analyzer-usage-correctness rules
+
 ## [474.2.12] - 2026-08-24
 ### Added
 - Add 6 project checks flagging legacy xunit test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package; xunit (v2) is checked on Library-output test projects, the xunit.v3 variants on Exe-output test projects (UseMicrosoftTestingPlatformRunner)
