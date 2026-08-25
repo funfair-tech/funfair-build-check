@@ -32,6 +32,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // Per-package override: this package requires "all" rather than the default value.
     [InlineData("<PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" IncludeAssets=\"all\" />")]
     [InlineData("<PackageReference Include=\"LibGit2Sharp\" Version=\"1.0.0\" IncludeAssets=\"all\" />")]
+    [InlineData(
+        "<PackageReference Include=\"System.Reactive\" Version=\"6.0.0\" IncludeAssets=\"compile;runtime;analyzers\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -63,6 +66,8 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
         "<PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" IncludeAssets=\"compile;runtime\" />"
     )]
     [InlineData("<PackageReference Include=\"LibGit2Sharp\" Version=\"1.0.0\" IncludeAssets=\"compile;runtime\" />")]
+    // "compile;runtime" is the wrong value for System.Reactive; it also needs "analyzers".
+    [InlineData("<PackageReference Include=\"System.Reactive\" Version=\"6.0.0\" IncludeAssets=\"compile;runtime\" />")]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
