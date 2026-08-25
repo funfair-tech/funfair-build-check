@@ -27,6 +27,7 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
         ["System.Reactive"] = "compile;runtime;analyzers",
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
+        ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
     };
 
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;
