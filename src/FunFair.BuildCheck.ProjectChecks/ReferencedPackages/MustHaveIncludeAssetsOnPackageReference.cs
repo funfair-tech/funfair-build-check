@@ -24,6 +24,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
     {
         ["xunit.v3.aot.mtp-v2"] = "all",
         ["LibGit2Sharp"] = "all",
+        ["System.Reactive"] = "compile;runtime;analyzers",
+        ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
+        ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
     };
 
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;
