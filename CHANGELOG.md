@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
 ### Changed
 ### Deprecated
 ### Removed
