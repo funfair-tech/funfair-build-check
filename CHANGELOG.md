@@ -12,7 +12,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
-- Require build/buildTransitive IncludeAssets for Microsoft.NET.Test.Sdk
 ### Changed
 ### Deprecated
 ### Removed
@@ -20,6 +19,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+## [474.2.14] - 2026-08-25
+### Fixed
+- Require build/buildTransitive IncludeAssets for Microsoft.NET.Test.Sdk
+
 ## [474.2.13] - 2026-08-25
 ### Fixed
 - MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
