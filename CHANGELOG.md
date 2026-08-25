@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 - MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
+- MustHaveIncludeAssetsOnPackageReference now requires build and buildTransitive assets for Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.CSharp.Workspaces package references, since narrowing them to the default drops the RS10xx analyzer-usage-correctness rules
 ### Changed
 ### Deprecated
 ### Removed
