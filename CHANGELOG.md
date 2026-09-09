@@ -19,6 +19,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.228
 - SDK - Updated DotNet SDK to 10.0.401
 - Dependencies - Updated Credfeto.Enumeration to 1.2.154.2267
+- Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.137.1543
 ### Deprecated
 ### Removed
 ### Deployment Changes
