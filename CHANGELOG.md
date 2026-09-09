@@ -22,6 +22,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated FunFair.Test to 6.4.5.2739
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.4.5.2739
 - Dependencies - Updated Microsoft.Extensions to 10.0.12
+- Dependencies - Updated Microsoft.NET.Test.Sdk to 18.10.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
