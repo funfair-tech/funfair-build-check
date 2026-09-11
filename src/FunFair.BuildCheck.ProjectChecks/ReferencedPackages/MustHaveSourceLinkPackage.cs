@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
@@ -86,7 +85,6 @@ public sealed class MustHaveSourceLinkPackage : IProjectCheck
         PackageReference? package = project.GetNamedReferencedPackage(packageId, this._logger);
         string? assets = package?.GetAttributeOrElement("PrivateAssets");
 
-        return !string.IsNullOrEmpty(assets)
-            && StringComparer.OrdinalIgnoreCase.Equals(x: assets, y: PACKAGE_PRIVATE_ASSETS);
+        return ProjectValueHelpers.HasPrivateAssetsAll(assets);
     }
 }

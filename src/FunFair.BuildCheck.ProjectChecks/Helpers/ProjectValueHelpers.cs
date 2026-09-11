@@ -445,4 +445,44 @@ internal static class ProjectValueHelpers
 
         return false;
     }
+
+    /// <summary>
+    ///     Determines whether a NuGet <c>PrivateAssets</c> value grants "all" private assets,
+    ///     treating it as an order-independent, case-insensitive semicolon-separated set rather
+    ///     than requiring an exact match against the literal string "All".
+    /// </summary>
+    /// <param name="privateAssets">The raw <c>PrivateAssets</c> attribute or element value.</param>
+    public static bool HasPrivateAssetsAll(string? privateAssets)
+    {
+        return !string.IsNullOrEmpty(privateAssets) && ToAssetSet(privateAssets).Contains("all");
+    }
+
+    /// <summary>
+    ///     Determines whether a NuGet <c>ExcludeAssets</c> value excludes the <c>runtime</c> asset,
+    ///     treating it as an order-independent, case-insensitive semicolon-separated set. An
+    ///     <c>ExcludeAssets</c> value of "all" excludes everything, including runtime.
+    /// </summary>
+    /// <param name="excludeAssets">The raw <c>ExcludeAssets</c> attribute or element value.</param>
+    public static bool ExcludesRuntimeAssets(string? excludeAssets)
+    {
+        if (string.IsNullOrEmpty(excludeAssets))
+        {
+            return false;
+        }
+
+        IReadOnlySet<string> assets = ToAssetSet(excludeAssets);
+
+        return assets.Contains("runtime") || assets.Contains("all");
+    }
+
+    private static HashSet<string> ToAssetSet(string value)
+    {
+        return new HashSet<string>(
+            value.Split(
+                separator: ';',
+                options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+            ),
+            comparer: StringComparer.OrdinalIgnoreCase
+        );
+    }
 }

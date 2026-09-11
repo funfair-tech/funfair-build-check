@@ -84,6 +84,57 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
+    [Fact]
+    public async Task WhenMustHaveAsyncAnalyzerPackagePackageHasMultiTokenExcludeAssetsIncludingRuntimeNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime;build\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveAsyncAnalyzerPackage> logger = new();
+        MustHaveAsyncAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenMustHaveAsyncAnalyzerPackagePackageHasExcludeAssetsAllNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"All\" ExcludeAssets=\"all\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveAsyncAnalyzerPackage> logger = new();
+        MustHaveAsyncAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenMustHaveAsyncAnalyzerPackagePackageHasMultiTokenPrivateAssetsIncludingAllNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"all;None\" ExcludeAssets=\"runtime\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveAsyncAnalyzerPackage> logger = new();
+        MustHaveAsyncAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // MustHaveFunFairCodeAnalysisPackage  (packageId: "FunFair.CodeAnalysis")
     // ──────────────────────────────────────────────────────────────
