@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- MustHaveIncludeAssetsOnPackageReference now allows ErikEJ.DacFX.SqlServer.Rules and ErikEJ.DacFX.TSQLSmellSCA to keep build;buildTransitive in IncludeAssets, since their DacPac SQL analyzers need it to activate at build time
 ### Changed
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.16.6891
 - SDK - Updated DotNet SDK to 10.0.401
@@ -26,9 +27,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Deprecated
 ### Removed
 ### Deployment Changes
+
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
 ## [474.2.14] - 2026-08-25
 ### Fixed
 - Require build/buildTransitive IncludeAssets for Microsoft.NET.Test.Sdk

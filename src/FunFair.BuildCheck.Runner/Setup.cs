@@ -29,37 +29,18 @@ internal static class Setup
     )
     {
         return services
-            .GeneralProjectSettings(repositorySettings)
-            .XmlDocumentationProjectSettings()
-            .ProjectReferences()
-            .ProjectIntegrityChecks()
-            .PackagingSettings()
-            .PublishingSettings()
-            .StaticCodeAnalysis(repositorySettings);
-    }
-
-    private static IServiceCollection ProjectIntegrityChecks(this IServiceCollection services)
-    {
-        return services
-            .AddProjectCheck<DoesNotReferenceByDll>()
-            .AddProjectCheck<HasConsistentNuGetPackages>()
-            .AddProjectCheck<LibrariesShouldNotDependOnExecutables>()
-            .AddProjectCheck<MustNotReferenceObsoleteAspNetPackages>()
-            .AddProjectCheck<MustNotUseAssemblyAttributeItems>()
-            .AddProjectCheck<MustNotUseInternalsVisibleTo>()
-            .AddProjectCheck<ReferencedProjectsMustExist>()
-            .AddProjectCheck<ReferencesNugetPackageOnlyOnce>()
-            .AddProjectCheck<ShouldNotRemoveFromCompilation>();
-    }
-
-    [SuppressMessage(
-        category: "Philips.CodeAnalysis.DuplicateCodeAnalyzer",
-        checkId: "PH2071: Duplicate code shape",
-        Justification = "Registering Analyzers"
-    )]
-    private static IServiceCollection ProjectReferences(this IServiceCollection services)
-    {
-        return services
+            .AddProjectCheck<NoDuplicateProjectSettings>()
+            .AddProjectCheck<DoesNotUseDotNetCliToolReference>()
+            .AddProjectCheck<DoesNotUseRootNamespace>()
+            .AddProjectCheck<LibrariesShouldBePackablePolicy>()
+            .AddProjectCheck<MustNotDisableUnexpectedWarnings>()
+            .AddProjectCheck<MustSpecifyOutputType>()
+            .AddProjectCheck<NoPreReleaseNuGetPackages>()
+            .AddProjectCheck<OnlyExesShouldBePublishablePolicy>()
+            .AddProjectCheck<TargetFrameworkIsSetCorrectlyPolicy>()
+            .RegisterGeneralTrivialProjectChecks(repositorySettings)
+            .AddProjectCheck<XmlDocumentationFileRequiredPolicy>()
+            .AddProjectCheck<XmlDocumentationFileProhibitedPolicy>()
             .AddProjectCheck<MustHaveIncludeAssetsOnPackageReference>()
             .AddProjectCheck<MustHaveSourceLinkPackage>()
             .AddProjectCheck<MustNotReferenceMicrosoftVisualStudioThreading>()
@@ -78,37 +59,44 @@ internal static class Setup
             .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3MtpOff>()
             .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3Aot>()
             .AddProjectCheck<ShouldUseXUnitV3AotMtpPackageRatherThanXUnitV3AotMtpOff>()
-            .AddProjectCheck<UsingJwtAuthenticationMustIncludeIdentityModelJwt>();
+            .AddProjectCheck<UsingJwtAuthenticationMustIncludeIdentityModelJwt>()
+            .ProjectIntegrityChecks()
+            .PackagingSettings()
+            .PublishingSettings()
+            .AddProjectCheck<EnforceExtendedAnalyzerRulesPolicy>()
+            .AddProjectCheck<ErrorPolicyWarningAsErrors>()
+            .AddProjectCheck<MustHaveAsyncAnalyzerPackage>()
+            .AddProjectCheck<MustHaveMeziantouAnalyzerPackage>()
+            .AddProjectCheck<MustHaveDuplicateCodeAnalyzerPackage>()
+            .AddProjectCheck<MustHaveSecurityCodeScanAnalyzerPackage>()
+            .AddProjectCheck<MustHaveSmartAnalyzerPackage>()
+            .AddProjectCheck<MustHavePhilipsMaintainabilityAnalyzerPackage>()
+            .AddProjectCheck<MustHaveRoslynatorAnalyzersPackage>()
+            .AddProjectCheck<MustHaveSonarAnalyzerPackage>()
+            .AddProjectCheck<MustHaveThreadingAnalyzerPackage>()
+            .AddProjectCheck<MustHaveToStringWithoutOverrideAnalyzerPackage>()
+            .AddProjectCheck<MustNotHaveFxCopAnalyzerPackage>()
+            .AddProjectCheck<NuGetAuditLevelPolicy>()
+            .AddProjectCheck<ProjectsShouldHaveTrimAnalyzerConfiguredPolicy>()
+            .AddProjectCheck<MustHaveMicrosoftSbomTargetsAnalyzerPackage>()
+            .AddEnumSourceGeneratorAnalyzerPackage(repositorySettings: repositorySettings)
+            .AddUnitTestAnalysers(repositorySettings: repositorySettings)
+            .AddFunFairCodeAnalysisRequirements(repositorySettings: repositorySettings)
+            .RegisterStaticCodeAnalysisTrivialProjectChecks();
     }
 
-    private static IServiceCollection XmlDocumentationProjectSettings(this IServiceCollection services)
+    private static IServiceCollection ProjectIntegrityChecks(this IServiceCollection services)
     {
         return services
-            .AddProjectCheck<XmlDocumentationFileRequiredPolicy>()
-            .AddProjectCheck<XmlDocumentationFileProhibitedPolicy>();
-    }
-
-    [SuppressMessage(
-        category: "Philips.CodeAnalysis.DuplicateCodeAnalyzer",
-        checkId: "PH2071: Duplicate code shape",
-        Justification = "Registering Analyzers"
-    )]
-    private static IServiceCollection GeneralProjectSettings(
-        this IServiceCollection services,
-        IRepositorySettings repositorySettings
-    )
-    {
-        return services
-            .AddProjectCheck<NoDuplicateProjectSettings>()
-            .AddProjectCheck<DoesNotUseDotNetCliToolReference>()
-            .AddProjectCheck<DoesNotUseRootNamespace>()
-            .AddProjectCheck<LibrariesShouldBePackablePolicy>()
-            .AddProjectCheck<MustNotDisableUnexpectedWarnings>()
-            .AddProjectCheck<MustSpecifyOutputType>()
-            .AddProjectCheck<NoPreReleaseNuGetPackages>()
-            .AddProjectCheck<OnlyExesShouldBePublishablePolicy>()
-            .AddProjectCheck<TargetFrameworkIsSetCorrectlyPolicy>()
-            .RegisterGeneralTrivialProjectChecks(repositorySettings);
+            .AddProjectCheck<DoesNotReferenceByDll>()
+            .AddProjectCheck<HasConsistentNuGetPackages>()
+            .AddProjectCheck<LibrariesShouldNotDependOnExecutables>()
+            .AddProjectCheck<MustNotReferenceObsoleteAspNetPackages>()
+            .AddProjectCheck<MustNotUseAssemblyAttributeItems>()
+            .AddProjectCheck<MustNotUseInternalsVisibleTo>()
+            .AddProjectCheck<ReferencedProjectsMustExist>()
+            .AddProjectCheck<ReferencesNugetPackageOnlyOnce>()
+            .AddProjectCheck<ShouldNotRemoveFromCompilation>();
     }
 
     private static IServiceCollection PublishingSettings(this IServiceCollection services)
@@ -134,39 +122,6 @@ internal static class Setup
             .AddProjectCheck<PackageTagsMetadata>()
             .AddProjectCheck<RepositoryUrlMetadata>()
             .RegisterPackagingTrivialProjectChecks();
-    }
-
-    [SuppressMessage(
-        category: "Philips.CodeAnalysis.DuplicateCodeAnalyzer",
-        checkId: "PH2071: Duplicate code shape",
-        Justification = "Registering Analyzers"
-    )]
-    private static IServiceCollection StaticCodeAnalysis(
-        this IServiceCollection services,
-        IRepositorySettings repositorySettings
-    )
-    {
-        return services
-            .AddProjectCheck<EnforceExtendedAnalyzerRulesPolicy>()
-            .AddProjectCheck<ErrorPolicyWarningAsErrors>()
-            .AddProjectCheck<MustHaveAsyncAnalyzerPackage>()
-            .AddProjectCheck<MustHaveMeziantouAnalyzerPackage>()
-            .AddProjectCheck<MustHaveDuplicateCodeAnalyzerPackage>()
-            .AddProjectCheck<MustHaveSecurityCodeScanAnalyzerPackage>()
-            .AddProjectCheck<MustHaveSmartAnalyzerPackage>()
-            .AddProjectCheck<MustHavePhilipsMaintainabilityAnalyzerPackage>()
-            .AddProjectCheck<MustHaveRoslynatorAnalyzersPackage>()
-            .AddProjectCheck<MustHaveSonarAnalyzerPackage>()
-            .AddProjectCheck<MustHaveThreadingAnalyzerPackage>()
-            .AddProjectCheck<MustHaveToStringWithoutOverrideAnalyzerPackage>()
-            .AddProjectCheck<MustNotHaveFxCopAnalyzerPackage>()
-            .AddProjectCheck<NuGetAuditLevelPolicy>()
-            .AddProjectCheck<ProjectsShouldHaveTrimAnalyzerConfiguredPolicy>()
-            .AddProjectCheck<MustHaveMicrosoftSbomTargetsAnalyzerPackage>()
-            .AddEnumSourceGeneratorAnalyzerPackage(repositorySettings: repositorySettings)
-            .AddUnitTestAnalysers(repositorySettings: repositorySettings)
-            .AddFunFairCodeAnalysisRequirements(repositorySettings: repositorySettings)
-            .RegisterStaticCodeAnalysisTrivialProjectChecks();
     }
 
     private static IServiceCollection AddFunFairCodeAnalysisRequirements(

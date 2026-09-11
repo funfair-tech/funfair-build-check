@@ -3,7 +3,6 @@ using System.Xml;
 using FunFair.BuildCheck.Interfaces;
 using FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 using FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
-using FunFair.BuildCheck.Runner.Services;
 using FunFair.Test.Common;
 using Microsoft.Extensions.Logging;
 using Xunit;

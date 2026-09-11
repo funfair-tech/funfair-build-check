@@ -1,4 +1,3 @@
-using FunFair.BuildCheck.Interfaces;
 using FunFair.Test.Common;
 using Xunit;
 

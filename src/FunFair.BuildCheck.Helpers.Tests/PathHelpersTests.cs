@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using FunFair.BuildCheck.Helpers;
 using FunFair.Test.Common;
 using Xunit;
 
