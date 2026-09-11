@@ -17,7 +17,7 @@ internal static partial class ProjectValueHelpersLoggingExtensions
     );
 
     [LoggerMessage(
-        EventId = 1,
+        EventId = 2,
         Level = LogLevel.Error,
         Message = "{projectName}: Configuration {configuration} should specify {nodePresence} as {requiredValueDisplayText}."
     )]
@@ -29,7 +29,7 @@ internal static partial class ProjectValueHelpersLoggingExtensions
         string requiredValueDisplayText
     );
 
-    [LoggerMessage(EventId = 2, Level = LogLevel.Error, Message = "{projectName}: Should specify {nodePresence}")]
+    [LoggerMessage(EventId = 3, Level = LogLevel.Error, Message = "{projectName}: Should specify {nodePresence}")]
     public static partial void ProjectShouldSpecifyNodePrescence(
         this ILogger logger,
         string projectName,
@@ -37,7 +37,7 @@ internal static partial class ProjectValueHelpersLoggingExtensions
     );
 
     [LoggerMessage(
-        EventId = 2,
+        EventId = 4,
         Level = LogLevel.Error,
         Message = "{projectName}: Should specify {nodePresence} as {requiredValueDisplayText}."
     )]
