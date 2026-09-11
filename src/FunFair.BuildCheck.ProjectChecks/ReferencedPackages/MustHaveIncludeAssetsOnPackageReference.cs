@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -75,17 +74,6 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
 
     private static bool MatchesExpected(string actual, string expected)
     {
-        return ToAssetSet(actual).SetEquals(ToAssetSet(expected));
-    }
-
-    private static HashSet<string> ToAssetSet(string value)
-    {
-        return new HashSet<string>(
-            value.Split(
-                separator: ';',
-                options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-            ),
-            comparer: StringComparer.OrdinalIgnoreCase
-        );
+        return ProjectValueHelpers.ToAssetSet(actual).SetEquals(ProjectValueHelpers.ToAssetSet(expected));
     }
 }

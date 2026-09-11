@@ -475,7 +475,13 @@ internal static class ProjectValueHelpers
         return assets.Contains("runtime") || assets.Contains("all");
     }
 
-    private static HashSet<string> ToAssetSet(string value)
+    /// <summary>
+    ///     Splits a semicolon-separated NuGet asset list (e.g. an <c>IncludeAssets</c>,
+    ///     <c>ExcludeAssets</c> or <c>PrivateAssets</c> value) into an order-independent,
+    ///     case-insensitive set of tokens.
+    /// </summary>
+    /// <param name="value">The raw semicolon-separated attribute or element value.</param>
+    public static HashSet<string> ToAssetSet(string value)
     {
         return new HashSet<string>(
             value.Split(
