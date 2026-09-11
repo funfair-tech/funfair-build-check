@@ -118,12 +118,17 @@ public sealed class RunnerTests : TestBase
         }
     }
 
-    private async Task<int> RunCheckAsync(string solutionFileName)
+    private async Task<int> RunCheckAsync(
+        string solutionFileName,
+        Action<IProjectClassifier>? configureProjectClassifier = null,
+        Func<IServiceCollection, IServiceProvider>? buildServiceProvider = null
+    )
     {
         IFrameworkSettings frameworkSettings = GetSubstitute<IFrameworkSettings>();
         frameworkSettings.ProjectImport.Returns(string.Empty);
         frameworkSettings.DotNetAllowPreReleaseSdk.Returns(string.Empty);
         IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
+        configureProjectClassifier?.Invoke(projectClassifier);
         ICheckConfiguration checkConfiguration = new CheckConfiguration(
             PreReleaseBuild: false,
             AllowPackageVersionMismatch: false
@@ -136,7 +141,7 @@ public sealed class RunnerTests : TestBase
             frameworkSettings: frameworkSettings,
             projectClassifier: projectClassifier,
             checkConfiguration: checkConfiguration,
-            buildServiceProvider: StripChecksAndBuild,
+            buildServiceProvider: buildServiceProvider ?? StripChecksAndBuild,
             logger: logger,
             cancellationToken: this.CancellationToken()
         );
@@ -208,25 +213,9 @@ public sealed class RunnerTests : TestBase
             string slnxPath = Path.Combine(tempDir, "test.slnx");
             await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
 
-            IFrameworkSettings frameworkSettings = GetSubstitute<IFrameworkSettings>();
-            frameworkSettings.ProjectImport.Returns(string.Empty);
-            frameworkSettings.DotNetAllowPreReleaseSdk.Returns(string.Empty);
-            IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
-            ICheckConfiguration checkConfiguration = new CheckConfiguration(
-                PreReleaseBuild: false,
-                AllowPackageVersionMismatch: false
-            );
-            CapturingLogger logger = new();
-
-            int result = await CheckRunner.CheckAsync(
-                solutionFileName: slnxPath,
-                warningsAsErrors: false,
-                frameworkSettings: frameworkSettings,
-                projectClassifier: projectClassifier,
-                checkConfiguration: checkConfiguration,
-                buildServiceProvider: StripChecksAndBuildWithEmptyPathProject,
-                logger: logger,
-                cancellationToken: this.CancellationToken()
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                buildServiceProvider: StripChecksAndBuildWithEmptyPathProject
             );
 
             Assert.Equal(expected: 1, actual: result);
@@ -327,26 +316,10 @@ public sealed class RunnerTests : TestBase
             string slnxPath = Path.Combine(tempDir, "test.slnx");
             await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
 
-            IFrameworkSettings frameworkSettings = GetSubstitute<IFrameworkSettings>();
-            frameworkSettings.ProjectImport.Returns(string.Empty);
-            frameworkSettings.DotNetAllowPreReleaseSdk.Returns(string.Empty);
-            IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
-            projectClassifier.IsCodeAnalysisSolution(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true);
-            ICheckConfiguration checkConfiguration = new CheckConfiguration(
-                PreReleaseBuild: false,
-                AllowPackageVersionMismatch: false
-            );
-            CapturingLogger logger = new();
-
-            int result = await CheckRunner.CheckAsync(
-                solutionFileName: slnxPath,
-                warningsAsErrors: false,
-                frameworkSettings: frameworkSettings,
-                projectClassifier: projectClassifier,
-                checkConfiguration: checkConfiguration,
-                buildServiceProvider: StripChecksAndBuild,
-                logger: logger,
-                cancellationToken: this.CancellationToken()
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: projectClassifier =>
+                    projectClassifier.IsCodeAnalysisSolution(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
             );
 
             Assert.Equal(expected: 0, actual: result);
@@ -368,28 +341,12 @@ public sealed class RunnerTests : TestBase
             string slnxPath = Path.Combine(tempDir, "test.slnx");
             await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
 
-            IFrameworkSettings frameworkSettings = GetSubstitute<IFrameworkSettings>();
-            frameworkSettings.ProjectImport.Returns(string.Empty);
-            frameworkSettings.DotNetAllowPreReleaseSdk.Returns(string.Empty);
-            IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
-            projectClassifier
-                .MustHaveEnumSourceGeneratorAnalyzerPackage(Arg.Any<IReadOnlyList<SolutionProject>>())
-                .Returns(true);
-            ICheckConfiguration checkConfiguration = new CheckConfiguration(
-                PreReleaseBuild: false,
-                AllowPackageVersionMismatch: false
-            );
-            CapturingLogger logger = new();
-
-            int result = await CheckRunner.CheckAsync(
-                solutionFileName: slnxPath,
-                warningsAsErrors: false,
-                frameworkSettings: frameworkSettings,
-                projectClassifier: projectClassifier,
-                checkConfiguration: checkConfiguration,
-                buildServiceProvider: StripChecksAndBuild,
-                logger: logger,
-                cancellationToken: this.CancellationToken()
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: projectClassifier =>
+                    projectClassifier
+                        .MustHaveEnumSourceGeneratorAnalyzerPackage(Arg.Any<IReadOnlyList<SolutionProject>>())
+                        .Returns(true)
             );
 
             Assert.Equal(expected: 0, actual: result);
@@ -411,26 +368,10 @@ public sealed class RunnerTests : TestBase
             string slnxPath = Path.Combine(tempDir, "test.slnx");
             await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
 
-            IFrameworkSettings frameworkSettings = GetSubstitute<IFrameworkSettings>();
-            frameworkSettings.ProjectImport.Returns(string.Empty);
-            frameworkSettings.DotNetAllowPreReleaseSdk.Returns(string.Empty);
-            IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
-            projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true);
-            ICheckConfiguration checkConfiguration = new CheckConfiguration(
-                PreReleaseBuild: false,
-                AllowPackageVersionMismatch: false
-            );
-            CapturingLogger logger = new();
-
-            int result = await CheckRunner.CheckAsync(
-                solutionFileName: slnxPath,
-                warningsAsErrors: false,
-                frameworkSettings: frameworkSettings,
-                projectClassifier: projectClassifier,
-                checkConfiguration: checkConfiguration,
-                buildServiceProvider: StripChecksAndBuild,
-                logger: logger,
-                cancellationToken: this.CancellationToken()
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: projectClassifier =>
+                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
             );
 
             Assert.Equal(expected: 0, actual: result);
