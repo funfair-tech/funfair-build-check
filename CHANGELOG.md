@@ -12,6 +12,17 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+
+## [474.2.15] - 2026-09-11
+### Fixed
 - MustHaveIncludeAssetsOnPackageReference now allows ErikEJ.DacFX.SqlServer.Rules and ErikEJ.DacFX.TSQLSmellSCA to keep build;buildTransitive in IncludeAssets, since their DacPac SQL analyzers need it to activate at build time
 - MustHaveAnalyzerPackage, MustHaveIncludeAssetsOnPackageReference and MustHaveSourceLinkPackage now recognise multi-token or all-encompassing PrivateAssets/ExcludeAssets values (e.g. ExcludeAssets="all" or "runtime;build") as analyzer-style, instead of only an exact match
 ### Changed
@@ -25,13 +36,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.235
 - Dependencies - Updated FunFair.Test to 6.4.6.2749
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.4.6.2749
-### Deprecated
-### Removed
-### Deployment Changes
-
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
 
 ## [474.2.14] - 2026-08-25
 ### Fixed
