@@ -57,8 +57,8 @@
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-xhfc-gr8f-ffwc" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\FunFair.BuildCheck.ProjectChecks\FunFair.BuildCheck.ProjectChecks.csproj" />
-    <ProjectReference Include="..\FunFair.BuildCheck.SolutionChecks\FunFair.BuildCheck.SolutionChecks.csproj" />
+    <ProjectReference Include="../FunFair.BuildCheck.ProjectChecks/FunFair.BuildCheck.ProjectChecks.csproj" />
+    <ProjectReference Include="../FunFair.BuildCheck.SolutionChecks/FunFair.BuildCheck.SolutionChecks.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NonBlocking" Version="2.1.2" IncludeAssets="compile;runtime" />
