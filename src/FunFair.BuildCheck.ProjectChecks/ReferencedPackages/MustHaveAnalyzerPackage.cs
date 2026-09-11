@@ -12,6 +12,7 @@ namespace FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 public abstract class MustHaveAnalyzerPackage : IProjectCheck
 {
     private const string PACKAGE_PRIVATE_ASSETS = "All";
+    private const string PACKAGE_EXCLUDE_ASSETS = "runtime";
     private readonly ILogger _logger;
     private readonly bool _mustHave;
 
@@ -53,10 +54,10 @@ public abstract class MustHaveAnalyzerPackage : IProjectCheck
             {
                 if (!this.CheckExcludeAssets(packageId: this._packageId, project: project))
                 {
-                    this._logger.DoesNotUsePrivateAssetsAttribute(
+                    this._logger.DoesNotUseExcludeAssetsAttribute(
                         projectName: project.Name,
                         packageId: this._packageId,
-                        privateAssets: PACKAGE_PRIVATE_ASSETS
+                        excludeAssets: PACKAGE_EXCLUDE_ASSETS
                     );
                 }
             }
