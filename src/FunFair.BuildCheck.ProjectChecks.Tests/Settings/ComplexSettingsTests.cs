@@ -5,7 +5,6 @@ using FunFair.BuildCheck.ProjectChecks.Settings;
 using FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
 using FunFair.Test.Common;
 using Microsoft.Extensions.Logging;
-using NSubstitute;
 using Xunit;
 
 namespace FunFair.BuildCheck.ProjectChecks.Tests.Settings;

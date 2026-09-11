@@ -4,12 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
-using FunFair.BuildCheck.Runner;
 using FunFair.BuildCheck.Runner.Services;
 using FunFair.BuildCheck.Runner.Tests.Helpers;
 using FunFair.Test.Common;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
 

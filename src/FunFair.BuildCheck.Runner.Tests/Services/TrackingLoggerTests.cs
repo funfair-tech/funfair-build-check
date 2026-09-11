@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
-using FunFair.BuildCheck.Runner;
 using FunFair.BuildCheck.Runner.Services;
 using FunFair.BuildCheck.Runner.Tests.Helpers;
 using FunFair.Test.Common;
@@ -42,7 +41,7 @@ public sealed class TrackingLoggerTests : TestBase
             warningsAsErrors: false,
             (logger, _) =>
             {
-                logger.Log(LogLevel.Error, default, "state", null, (s, e) => s);
+                logger.Log(LogLevel.Error, default, "state", null, (s, _) => s);
                 Assert.True(logger.IsErrored, userMessage: "IsErrored should be true after an error has been logged");
             }
         );
@@ -55,7 +54,7 @@ public sealed class TrackingLoggerTests : TestBase
             warningsAsErrors: false,
             (logger, inner) =>
             {
-                logger.Log(LogLevel.Debug, default, "state", null, (s, e) => s);
+                logger.Log(LogLevel.Debug, default, "state", null, (s, _) => s);
                 Assert.Empty(inner.Levels);
             }
         );
@@ -68,7 +67,7 @@ public sealed class TrackingLoggerTests : TestBase
             warningsAsErrors: true,
             (logger, inner) =>
             {
-                logger.Log(LogLevel.Warning, default, "state", null, (s, e) => s);
+                logger.Log(LogLevel.Warning, default, "state", null, (s, _) => s);
                 Assert.Equal(expected: 1, actual: logger.Errors);
                 Assert.Contains(LogLevel.Error, inner.Levels);
             }
@@ -84,7 +83,7 @@ public sealed class TrackingLoggerTests : TestBase
             warningsAsErrors: false,
             (logger, _) =>
             {
-                logger.Log(logLevel, default, "state", null, (s, e) => s);
+                logger.Log(logLevel, default, "state", null, (s, _) => s);
                 Assert.Equal(expected: 1, actual: logger.Errors);
             }
         );

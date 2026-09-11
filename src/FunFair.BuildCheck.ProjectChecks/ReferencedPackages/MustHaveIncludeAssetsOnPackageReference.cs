@@ -16,23 +16,6 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
     private const string PACKAGE_EXCLUDE_ASSETS = "runtime";
     private const string DEFAULT_INCLUDE_ASSETS = "compile;runtime";
 
-    // Per-package overrides of the default expected IncludeAssets value.
-    // Entries must ALWAYS be kept sorted alphabetically by package name.
-    private static readonly IReadOnlyDictionary<string, string> PackageIncludeAssetsOverrides = new Dictionary<
-        string,
-        string
-    >(StringComparer.OrdinalIgnoreCase)
-    {
-        ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
-        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
-        ["LibGit2Sharp"] = "all",
-        ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
-        ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
-        ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
-        ["System.Reactive"] = "compile;runtime;analyzers",
-        ["xunit.v3.aot.mtp-v2"] = "all",
-    };
-
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;
 
     public MustHaveIncludeAssetsOnPackageReference(ILogger<MustHaveIncludeAssetsOnPackageReference> logger)
@@ -91,9 +74,7 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
 
     private static string GetExpectedIncludeAssets(string packageId)
     {
-        return PackageIncludeAssetsOverrides.TryGetValue(key: packageId, out string? expected)
-            ? expected
-            : DEFAULT_INCLUDE_ASSETS;
+        return PackageIncludeAssetsOverrides.Values.GetValueOrDefault(packageId, DEFAULT_INCLUDE_ASSETS);
     }
 
     private static bool MatchesExpected(string actual, string expected)

@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+
+namespace FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
+
+public static class PackageIncludeAssetsOverrides
+{
+    // Per-package overrides of the default expected IncludeAssets value.
+    // Entries must ALWAYS be kept sorted alphabetically by package name.
+    public static readonly IReadOnlyDictionary<string, string> Values = new Dictionary<string, string>(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
+        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
+        ["LibGit2Sharp"] = "all",
+        ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
+        ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
+        ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
+        ["System.Reactive"] = "compile;runtime;analyzers",
+        ["xunit.v3.aot.mtp-v2"] = "all",
+    };
+}
