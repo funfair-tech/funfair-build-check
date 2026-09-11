@@ -28,6 +28,8 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
+        ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildtransitive",
+        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildtransitive",
     };
 
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;

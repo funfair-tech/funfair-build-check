@@ -44,6 +44,12 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.9.0\" IncludeAssets=\"compile;runtime;build;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildtransitive\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildtransitive\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -89,6 +95,14 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // "build;buildTransitive" to keep its TestHost/CodeCoverage targets wired in.
     [InlineData(
         "<PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.9.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for the DacPac analyzer packages; they need
+    // "runtime;build;native;contentfiles;analyzers;buildtransitive" to keep their SQL analyzers active.
+    [InlineData(
+        "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"compile;runtime\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
