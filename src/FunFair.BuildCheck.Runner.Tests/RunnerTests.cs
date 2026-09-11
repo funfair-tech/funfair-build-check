@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
 using FunFair.BuildCheck.Runner.Services;
@@ -190,6 +191,80 @@ public sealed class RunnerTests : TestBase
     }
 
     [Fact]
+    public async Task CheckAsyncWithSlnxHavingNoBasePathThrowsAsync()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(tempDir);
+        string originalDir = Environment.CurrentDirectory;
+
+        try
+        {
+            const string slnxFileName = "test.slnx";
+            await File.WriteAllTextAsync(
+                Path.Combine(tempDir, slnxFileName),
+                "<Solution></Solution>",
+                this.CancellationToken()
+            );
+
+            Environment.CurrentDirectory = tempDir;
+
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => this.RunCheckAsync(slnxFileName));
+        }
+        finally
+        {
+            Environment.CurrentDirectory = originalDir;
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task CheckAsyncInvokesRegisteredSolutionCheckAsync()
+    {
+        ISolutionCheck solutionCheck = GetSubstitute<ISolutionCheck>();
+
+        int result = await this.RunEmptySlnxCheckAsync(buildServiceProvider: services =>
+            KeepSolutionCheckAndBuild(services, solutionCheck)
+        );
+
+        Assert.Equal(expected: 0, actual: result);
+        await solutionCheck.Received(1).CheckAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task CheckAsyncInvokesRegisteredProjectCheckAsync()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            string slnxPath = Path.Combine(tempDir, "test.slnx");
+            await File.WriteAllTextAsync(
+                slnxPath,
+                "<Solution><Project Path=\"Proj.csproj\" /></Solution>",
+                this.CancellationToken()
+            );
+
+            string projPath = Path.Combine(tempDir, "Proj.csproj");
+            await File.WriteAllTextAsync(projPath, "<Project></Project>", this.CancellationToken());
+
+            IProjectCheck projectCheck = GetSubstitute<IProjectCheck>();
+
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                buildServiceProvider: services => KeepProjectCheckAndBuild(services, projectCheck)
+            );
+
+            Assert.Equal(expected: 0, actual: result);
+            await projectCheck.Received(1).CheckAsync(Arg.Any<ProjectContext>(), Arg.Any<CancellationToken>());
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task CheckAsyncWithLegacySolutionHavingNoBasePathReturnsZeroAsync()
     {
         string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
@@ -339,6 +414,29 @@ public sealed class RunnerTests : TestBase
 
     private static IServiceProvider StripChecksAndBuild(IServiceCollection services)
     {
+        RemoveChecks(services);
+
+        return services.BuildServiceProvider();
+    }
+
+    private static IServiceProvider KeepSolutionCheckAndBuild(IServiceCollection services, ISolutionCheck solutionCheck)
+    {
+        RemoveChecks(services);
+        services.AddSingleton(solutionCheck);
+
+        return services.BuildServiceProvider();
+    }
+
+    private static IServiceProvider KeepProjectCheckAndBuild(IServiceCollection services, IProjectCheck projectCheck)
+    {
+        RemoveChecks(services);
+        services.AddSingleton(projectCheck);
+
+        return services.BuildServiceProvider();
+    }
+
+    private static void RemoveChecks(IServiceCollection services)
+    {
         ServiceDescriptor[] toRemove =
         [
             .. services.Where(s => s.ServiceType == typeof(ISolutionCheck) || s.ServiceType == typeof(IProjectCheck)),
@@ -348,8 +446,6 @@ public sealed class RunnerTests : TestBase
         {
             services.Remove(descriptor);
         }
-
-        return services.BuildServiceProvider();
     }
 
     private static IServiceProvider StripChecksAndBuildWithEmptyPathProject(IServiceCollection services)
