@@ -17,19 +17,20 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
     private const string DEFAULT_INCLUDE_ASSETS = "compile;runtime";
 
     // Per-package overrides of the default expected IncludeAssets value.
+    // Entries must ALWAYS be kept sorted alphabetically by package name.
     private static readonly IReadOnlyDictionary<string, string> PackageIncludeAssetsOverrides = new Dictionary<
         string,
         string
     >(StringComparer.OrdinalIgnoreCase)
     {
-        ["xunit.v3.aot.mtp-v2"] = "all",
+        ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
+        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
         ["LibGit2Sharp"] = "all",
-        ["System.Reactive"] = "compile;runtime;analyzers",
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
-        ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildtransitive",
-        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildtransitive",
+        ["System.Reactive"] = "compile;runtime;analyzers",
+        ["xunit.v3.aot.mtp-v2"] = "all",
     };
 
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;

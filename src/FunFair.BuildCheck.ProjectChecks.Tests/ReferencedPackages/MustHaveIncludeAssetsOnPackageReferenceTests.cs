@@ -45,10 +45,10 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
         "<PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.9.0\" IncludeAssets=\"compile;runtime;build;buildTransitive\" />"
     )]
     [InlineData(
-        "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildtransitive\" />"
+        "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildTransitive\" />"
     )]
     [InlineData(
-        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildtransitive\" />"
+        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildTransitive\" />"
     )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
