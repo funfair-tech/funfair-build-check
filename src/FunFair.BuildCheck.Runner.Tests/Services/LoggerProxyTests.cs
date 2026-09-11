@@ -20,7 +20,7 @@ public sealed class LoggerProxyTests : TestBase
             eventId: default,
             state: "state",
             exception: null,
-            formatter: (s, e) => s
+            formatter: (s, _) => s
         );
 
         Assert.Single(inner.Levels);
