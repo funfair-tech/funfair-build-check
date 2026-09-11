@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 - MustHaveIncludeAssetsOnPackageReference now allows ErikEJ.DacFX.SqlServer.Rules and ErikEJ.DacFX.TSQLSmellSCA to keep build;buildTransitive in IncludeAssets, since their DacPac SQL analyzers need it to activate at build time
+- MustHaveAnalyzerPackage, MustHaveIncludeAssetsOnPackageReference and MustHaveSourceLinkPackage now recognise multi-token or all-encompassing PrivateAssets/ExcludeAssets values (e.g. ExcludeAssets="all" or "runtime;build") as analyzer-style, instead of only an exact match
 ### Changed
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.16.6891
 - SDK - Updated DotNet SDK to 10.0.401
