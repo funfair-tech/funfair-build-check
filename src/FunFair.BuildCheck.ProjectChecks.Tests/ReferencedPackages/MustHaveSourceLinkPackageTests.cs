@@ -102,6 +102,23 @@ public sealed class MustHaveSourceLinkPackageTests : TestBase
     }
 
     [Fact]
+    public async Task WhenProjectHasSourceLinkGitHubPackageWithMultiTokenPrivateAssetsIncludingAllNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Microsoft.SourceLink.GitHub\" Version=\"8.0.0\" PrivateAssets=\"all;None\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveSourceLinkPackage> logger = new();
+        MustHaveSourceLinkPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
     public async Task WhenProjectHasHistoricalSourceLinkPackageWithPrivateAssetsAllNoErrorIsLoggedAsync()
     {
         XmlDocument doc = new();

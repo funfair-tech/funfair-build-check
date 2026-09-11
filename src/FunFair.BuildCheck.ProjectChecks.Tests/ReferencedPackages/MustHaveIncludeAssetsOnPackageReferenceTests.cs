@@ -29,6 +29,14 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"SomeAnalyzer\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime\" />"
     )]
+    // The exemption attributes are order-independent, case-insensitive sets: a multi-token
+    // ExcludeAssets that includes "runtime", or one that is "all", is still recognised as exempt.
+    [InlineData(
+        "<PackageReference Include=\"SomeAnalyzer\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime;build\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SomeAnalyzer\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"all\" />"
+    )]
     // Per-package override: this package requires "all" rather than the default value.
     [InlineData("<PackageReference Include=\"xunit.v3.aot.mtp-v2\" Version=\"4.0.0\" IncludeAssets=\"all\" />")]
     [InlineData("<PackageReference Include=\"LibGit2Sharp\" Version=\"1.0.0\" IncludeAssets=\"all\" />")]

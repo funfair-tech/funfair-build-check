@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,8 +11,6 @@ namespace FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 
 public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
 {
-    private const string PACKAGE_PRIVATE_ASSETS = "All";
-    private const string PACKAGE_EXCLUDE_ASSETS = "runtime";
     private const string DEFAULT_INCLUDE_ASSETS = "compile;runtime";
 
     private readonly ILogger<MustHaveIncludeAssetsOnPackageReference> _logger;
@@ -66,10 +63,8 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
         string? privateAssets = package.GetAttributeOrElement("PrivateAssets");
         string? excludeAssets = package.GetAttributeOrElement("ExcludeAssets");
 
-        return !string.IsNullOrEmpty(privateAssets)
-            && StringComparer.OrdinalIgnoreCase.Equals(x: privateAssets, y: PACKAGE_PRIVATE_ASSETS)
-            && !string.IsNullOrEmpty(excludeAssets)
-            && StringComparer.OrdinalIgnoreCase.Equals(x: excludeAssets, y: PACKAGE_EXCLUDE_ASSETS);
+        return ProjectValueHelpers.HasPrivateAssetsAll(privateAssets)
+            && ProjectValueHelpers.ExcludesRuntimeAssets(excludeAssets);
     }
 
     private static string GetExpectedIncludeAssets(string packageId)
@@ -79,17 +74,6 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
 
     private static bool MatchesExpected(string actual, string expected)
     {
-        return ToAssetSet(actual).SetEquals(ToAssetSet(expected));
-    }
-
-    private static HashSet<string> ToAssetSet(string value)
-    {
-        return new HashSet<string>(
-            value.Split(
-                separator: ';',
-                options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-            ),
-            comparer: StringComparer.OrdinalIgnoreCase
-        );
+        return ProjectValueHelpers.ToAssetSet(actual).SetEquals(ProjectValueHelpers.ToAssetSet(expected));
     }
 }

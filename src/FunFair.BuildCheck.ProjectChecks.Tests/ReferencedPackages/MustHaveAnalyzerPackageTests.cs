@@ -84,6 +84,35 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
+    [Theory]
+    // Multi-token ExcludeAssets that includes "runtime" is still recognised as excluding it.
+    [InlineData(
+        "<PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime;build\" />"
+    )]
+    // ExcludeAssets="all" excludes everything, including runtime.
+    [InlineData(
+        "<PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"All\" ExcludeAssets=\"all\" />"
+    )]
+    // Multi-token PrivateAssets that includes "all" still grants all private assets.
+    [InlineData(
+        "<PackageReference Include=\"AsyncFixer\" Version=\"1.6.0\" PrivateAssets=\"all;None\" ExcludeAssets=\"runtime\" />"
+    )]
+    public async Task WhenMustHaveAsyncAnalyzerPackagePackageHasMultiTokenAssetsNoErrorIsLoggedAsync(
+        string packageReferenceXml
+    )
+    {
+        XmlDocument doc = new();
+        doc.LoadXml($"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>{packageReferenceXml}</ItemGroup></Project>");
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveAsyncAnalyzerPackage> logger = new();
+        MustHaveAsyncAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // MustHaveFunFairCodeAnalysisPackage  (packageId: "FunFair.CodeAnalysis")
     // ──────────────────────────────────────────────────────────────

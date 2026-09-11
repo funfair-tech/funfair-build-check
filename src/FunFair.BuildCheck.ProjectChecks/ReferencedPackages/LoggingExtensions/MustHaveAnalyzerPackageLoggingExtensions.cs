@@ -22,4 +22,16 @@ internal static partial class MustHaveAnalyzerPackageLoggingExtensions
         Message = "{projectName}: Does not reference {packageId} using NuGet"
     )]
     public static partial void DoesNotUseNuGet(this ILogger logger, string projectName, string packageId);
+
+    [LoggerMessage(
+        EventId = 3,
+        Level = LogLevel.Error,
+        Message = "{projectName}: Does not reference {packageId} with an ExcludeAssets=\"{excludeAssets}\" attribute"
+    )]
+    public static partial void DoesNotUseExcludeAssetsAttribute(
+        this ILogger logger,
+        string projectName,
+        string packageId,
+        string excludeAssets
+    );
 }

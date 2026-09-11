@@ -54,10 +54,10 @@ public abstract class MustHaveAnalyzerPackage : IProjectCheck
             {
                 if (!this.CheckExcludeAssets(packageId: this._packageId, project: project))
                 {
-                    this._logger.DoesNotUsePrivateAssetsAttribute(
+                    this._logger.DoesNotUseExcludeAssetsAttribute(
                         projectName: project.Name,
                         packageId: this._packageId,
-                        privateAssets: PACKAGE_PRIVATE_ASSETS
+                        excludeAssets: PACKAGE_EXCLUDE_ASSETS
                     );
                 }
             }
@@ -86,8 +86,7 @@ public abstract class MustHaveAnalyzerPackage : IProjectCheck
         PackageReference? package = project.GetNamedReferencedPackage(packageId: packageId, logger: this._logger);
         string? assets = package?.GetAttributeOrElement(attributeOrElementName: "PrivateAssets");
 
-        return !string.IsNullOrEmpty(assets)
-            && StringComparer.OrdinalIgnoreCase.Equals(x: assets, y: PACKAGE_PRIVATE_ASSETS);
+        return ProjectValueHelpers.HasPrivateAssetsAll(assets);
     }
 
     private bool CheckExcludeAssets(string packageId, in ProjectContext project)
@@ -95,7 +94,6 @@ public abstract class MustHaveAnalyzerPackage : IProjectCheck
         PackageReference? package = project.GetNamedReferencedPackage(packageId: packageId, logger: this._logger);
         string? assets = package?.GetAttributeOrElement(attributeOrElementName: "ExcludeAssets");
 
-        return !string.IsNullOrEmpty(assets)
-            && StringComparer.OrdinalIgnoreCase.Equals(x: assets, y: PACKAGE_EXCLUDE_ASSETS);
+        return ProjectValueHelpers.ExcludesRuntimeAssets(assets);
     }
 }
