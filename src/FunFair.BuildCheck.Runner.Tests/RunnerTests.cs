@@ -72,22 +72,9 @@ public sealed class RunnerTests : TestBase
     [Fact]
     public async Task CheckAsyncWithEmptySlnxSolutionFileReturnsNoErrorsAsync()
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(tempDir);
+        int result = await this.RunEmptySlnxCheckAsync();
 
-        try
-        {
-            string slnxPath = Path.Combine(tempDir, "test.slnx");
-            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
-
-            int result = await this.RunCheckAsync(slnxPath);
-
-            Assert.Equal(expected: 0, actual: result);
-        }
-        finally
-        {
-            Directory.Delete(tempDir, recursive: true);
-        }
+        Assert.Equal(expected: 0, actual: result);
     }
 
     [Fact]
@@ -145,6 +132,31 @@ public sealed class RunnerTests : TestBase
             logger: logger,
             cancellationToken: this.CancellationToken()
         );
+    }
+
+    private async Task<int> RunEmptySlnxCheckAsync(
+        Action<IProjectClassifier>? configureProjectClassifier = null,
+        Func<IServiceCollection, IServiceProvider>? buildServiceProvider = null
+    )
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            string slnxPath = Path.Combine(tempDir, "test.slnx");
+            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
+
+            return await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: configureProjectClassifier,
+                buildServiceProvider: buildServiceProvider
+            );
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
     }
 
     [Fact]
@@ -205,25 +217,9 @@ public sealed class RunnerTests : TestBase
     [Fact]
     public async Task CheckAsyncWithProjectHavingEmptyFileNameLogsErrorAsync()
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(tempDir);
+        int result = await this.RunEmptySlnxCheckAsync(buildServiceProvider: StripChecksAndBuildWithEmptyPathProject);
 
-        try
-        {
-            string slnxPath = Path.Combine(tempDir, "test.slnx");
-            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
-
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                buildServiceProvider: StripChecksAndBuildWithEmptyPathProject
-            );
-
-            Assert.Equal(expected: 1, actual: result);
-        }
-        finally
-        {
-            Directory.Delete(tempDir, recursive: true);
-        }
+        Assert.Equal(expected: 1, actual: result);
     }
 
     [Fact]
@@ -305,81 +301,40 @@ public sealed class RunnerTests : TestBase
         }
     }
 
-    [Fact]
-    public async Task CheckAsyncWithCodeAnalysisSolutionCoversSetupBranchAsync()
+    public static IEnumerable<object[]> SetupBranchProjectClassifierConfigurations()
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(tempDir);
-
-        try
-        {
-            string slnxPath = Path.Combine(tempDir, "test.slnx");
-            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
-
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                configureProjectClassifier: projectClassifier =>
+        yield return
+        [
+            (Action<IProjectClassifier>)(
+                projectClassifier =>
                     projectClassifier.IsCodeAnalysisSolution(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
-            );
-
-            Assert.Equal(expected: 0, actual: result);
-        }
-        finally
-        {
-            Directory.Delete(tempDir, recursive: true);
-        }
-    }
-
-    [Fact]
-    public async Task CheckAsyncWithEnumSourceGeneratorRequiredCoversSetupBranchAsync()
-    {
-        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(tempDir);
-
-        try
-        {
-            string slnxPath = Path.Combine(tempDir, "test.slnx");
-            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
-
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                configureProjectClassifier: projectClassifier =>
+            ),
+        ];
+        yield return
+        [
+            (Action<IProjectClassifier>)(
+                projectClassifier =>
                     projectClassifier
                         .MustHaveEnumSourceGeneratorAnalyzerPackage(Arg.Any<IReadOnlyList<SolutionProject>>())
                         .Returns(true)
-            );
-
-            Assert.Equal(expected: 0, actual: result);
-        }
-        finally
-        {
-            Directory.Delete(tempDir, recursive: true);
-        }
+            ),
+        ];
+        yield return
+        [
+            (Action<IProjectClassifier>)(
+                projectClassifier =>
+                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
+            ),
+        ];
     }
 
-    [Fact]
-    public async Task CheckAsyncWithUnitTestBaseCoversSetupBranchAsync()
+    [Theory]
+    [MemberData(nameof(SetupBranchProjectClassifierConfigurations))]
+    public async Task CheckAsyncCoversSetupBranchAsync(Action<IProjectClassifier> configureProjectClassifier)
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(tempDir);
+        int result = await this.RunEmptySlnxCheckAsync(configureProjectClassifier: configureProjectClassifier);
 
-        try
-        {
-            string slnxPath = Path.Combine(tempDir, "test.slnx");
-            await File.WriteAllTextAsync(slnxPath, "<Solution></Solution>", this.CancellationToken());
-
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                configureProjectClassifier: projectClassifier =>
-                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
-            );
-
-            Assert.Equal(expected: 0, actual: result);
-        }
-        finally
-        {
-            Directory.Delete(tempDir, recursive: true);
-        }
+        Assert.Equal(expected: 0, actual: result);
     }
 
     private static IServiceProvider StripChecksAndBuild(IServiceCollection services)
