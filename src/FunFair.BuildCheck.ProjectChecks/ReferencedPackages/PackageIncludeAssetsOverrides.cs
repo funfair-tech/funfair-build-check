@@ -17,6 +17,7 @@ public static class PackageIncludeAssetsOverrides
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
+        ["Serilog"] = "compile;runtime;build;buildTransitive",
         ["System.Reactive"] = "compile;runtime;analyzers",
         ["xunit.v3.aot.mtp-v2"] = "all",
     };
