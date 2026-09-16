@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- MustHaveIncludeAssetsOnPackageReference now expects build;buildTransitive in IncludeAssets for Serilog, since it ships a targets file required for NativeAOT trim-safety
 ### Changed
 - Dependencies - Updated xunit.analyzers to 2.1.0
 - Dependencies - Updated xunit.v3 to 4.0.1
