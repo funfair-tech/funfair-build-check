@@ -12,13 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now expects build;buildTransitive in IncludeAssets for Serilog, since it ships a targets file required for NativeAOT trim-safety
 ### Changed
-- Dependencies - Updated xunit.analyzers to 2.1.0
-- Dependencies - Updated xunit.v3 to 4.0.1
-- Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.138.1557
-- Dependencies - Updated Meziantou.Analyzer to 3.0.259
-- Dependencies - Updated Microsoft.NET.Test.Sdk to 18.10.1
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -26,6 +20,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
+## [474.2.16] - 2026-09-17
+### Fixed
+- MustHaveIncludeAssetsOnPackageReference now expects build;buildTransitive in IncludeAssets for Serilog, since it ships a targets file required for NativeAOT trim-safety
+### Changed
+- Dependencies - Updated xunit.analyzers to 2.1.0
+- Dependencies - Updated xunit.v3 to 4.0.1
+- Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.138.1557
+- Dependencies - Updated Meziantou.Analyzer to 3.0.259
+- Dependencies - Updated Microsoft.NET.Test.Sdk to 18.10.1
 
 ## [474.2.15] - 2026-09-11
 ### Fixed
