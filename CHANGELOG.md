@@ -11,11 +11,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- IncludeAssets override for Microsoft.Extensions.Http.Resilience (compile;runtime;buildTransitive)
 ### Fixed
 ### Changed
-- Dependencies - Updated Microsoft.Sbom.Targets to 4.1.12
-- Dependencies - Updated Meziantou.Analyzer to 3.0.264
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -23,6 +20,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
+## [474.2.17] - 2026-09-20
+### Added
+- IncludeAssets override for Microsoft.Extensions.Http.Resilience (compile;runtime;buildTransitive)
+### Changed
+- Dependencies - Updated Microsoft.Sbom.Targets to 4.1.12
+- Dependencies - Updated Meziantou.Analyzer to 3.0.264
 
 ## [474.2.16] - 2026-09-17
 ### Fixed
