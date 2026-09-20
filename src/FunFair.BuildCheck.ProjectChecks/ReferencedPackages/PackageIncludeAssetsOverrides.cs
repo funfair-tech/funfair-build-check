@@ -16,6 +16,7 @@ public static class PackageIncludeAssetsOverrides
         ["LibGit2Sharp"] = "all",
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
+        ["Microsoft.Extensions.Http.Resilience"] = "compile;runtime;buildTransitive",
         ["Microsoft.NET.Test.Sdk"] = "compile;runtime;build;buildTransitive",
         ["Serilog"] = "compile;runtime;build;buildTransitive",
         ["System.Reactive"] = "compile;runtime;analyzers",
