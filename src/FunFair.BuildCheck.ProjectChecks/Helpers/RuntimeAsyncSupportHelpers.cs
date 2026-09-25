@@ -11,7 +11,7 @@ using FunFair.BuildCheck.Interfaces;
 
 namespace FunFair.BuildCheck.ProjectChecks.Helpers;
 
-internal static class TargetFrameworkHelpers
+internal static class RuntimeAsyncSupportHelpers
 {
     private const int MINIMUM_RUNTIME_ASYNC_MAJOR_VERSION = 11;
     private const string GLOBAL_JSON_FILE_NAME = "global.json";
@@ -83,13 +83,9 @@ internal static class TargetFrameworkHelpers
         ReadOnlySpan<char> version = framework.AsSpan(prefix.Length);
         int dot = version.IndexOf('.');
 
-        return dot > 0 && IsRuntimeAsyncCapableMajorVersion(version[..dot]);
-    }
-
-    private static bool IsRuntimeAsyncCapableMajorVersion(ReadOnlySpan<char> major)
-    {
-        return int.TryParse(s: major, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, out int value)
-            && value >= MINIMUM_RUNTIME_ASYNC_MAJOR_VERSION;
+        return dot > 0
+            && TryParseMajorVersion(major: version[..dot], out int majorVersion)
+            && majorVersion >= MINIMUM_RUNTIME_ASYNC_MAJOR_VERSION;
     }
 
     private static async ValueTask<int?> GetSdkMajorVersionFromGlobalJsonAsync(
@@ -113,13 +109,9 @@ internal static class TargetFrameworkHelpers
                 return ExtractSdkMajorVersion(document.RootElement);
             }
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or IOException)
         {
-            // malformed global.json cannot tell us the framework
-            return null;
-        }
-        catch (IOException)
-        {
+            // an unreadable or malformed global.json cannot tell us the framework
             return null;
         }
     }
@@ -151,9 +143,17 @@ internal static class TargetFrameworkHelpers
         int dot = span.IndexOf('.');
         ReadOnlySpan<char> major = dot < 0 ? span : span[..dot];
 
-        return int.TryParse(s: major, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, out int value)
-            ? value
-            : null;
+        if (TryParseMajorVersion(major: major, out int value))
+        {
+            return value;
+        }
+
+        return null;
+    }
+
+    private static bool TryParseMajorVersion(ReadOnlySpan<char> major, out int value)
+    {
+        return int.TryParse(s: major, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, out value);
     }
 
     private static string? FindNearestGlobalJson(string projectFolder)
