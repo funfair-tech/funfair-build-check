@@ -15,6 +15,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Changed
 - Dependencies - Updated Microsoft.Sbom.Targets to 4.1.13
 - Dependencies - Updated Meziantou.Analyzer to 3.0.290
+- Project Features check now validates each feature individually so they can appear in any order, rejects unknown and duplicated features, and allows runtime-async=on|off only for net11.0 or later targets
 ### Deprecated
 ### Removed
 ### Deployment Changes

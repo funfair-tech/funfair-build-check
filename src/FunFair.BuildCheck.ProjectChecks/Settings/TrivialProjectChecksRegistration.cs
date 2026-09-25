@@ -228,12 +228,6 @@ public static class TrivialProjectChecksRegistration
                 CanCheck: null,
                 LoggerAwareCanCheck: null
             ),
-            new(
-                PropertyName: "Features",
-                RequiredValue: "strict;flow-analysis",
-                CanCheck: null,
-                LoggerAwareCanCheck: null
-            ),
             new(PropertyName: "NuGetAudit", RequiredValue: "true", CanCheck: null, LoggerAwareCanCheck: null),
             new(
                 PropertyName: "SuppressTrimAnalysisWarnings",
