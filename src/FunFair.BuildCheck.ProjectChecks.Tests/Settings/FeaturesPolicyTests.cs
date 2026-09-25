@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
@@ -112,36 +113,27 @@ public sealed class FeaturesPolicyTests : TestBase
     }
 
     [Theory]
-    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>", true)]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>", 1)]
     [InlineData(
         "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup Condition=\"'$(Configuration)'=='Debug'\"><Features>strict;flow-analysis</Features></PropertyGroup><PropertyGroup Condition=\"'$(Configuration)'=='Release'\"></PropertyGroup></Project>",
-        true
+        1
     )]
     [InlineData(
         "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><Features>strict;flow-analysis</Features></PropertyGroup><PropertyGroup Condition=\"'$(Configuration)'=='Release'\"></PropertyGroup></Project>",
-        false
+        0
     )]
     [InlineData(
         "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup Condition=\"'$(Configuration)'=='Debug'\"><Features>flow-analysis;strict</Features></PropertyGroup><PropertyGroup Condition=\"'$(Configuration)'=='Release'\"><Features>strict;flow-analysis</Features></PropertyGroup></Project>",
-        false
+        0
     )]
     public async Task WhenFeaturesPresenceIsCheckedErrorIsLoggedOnlyWhenNotSpecifiedAsync(
         string projectXml,
-        bool expectError
+        int expectedErrorCount
     )
     {
         CapturingLogger<FeaturesPolicy> logger = await this.CheckAsync(project: CreateProjectFromXml(projectXml));
 
-        if (expectError)
-        {
-            CapturedLogEntry entry = Assert.Single(logger.Entries);
-
-            Assert.Equal(expected: LogLevel.Error, actual: entry.Level);
-        }
-        else
-        {
-            Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
-        }
+        Assert.Equal(expected: expectedErrorCount, actual: logger.Entries.Count(e => e.Level == LogLevel.Error));
     }
 
     [Theory]

@@ -57,18 +57,7 @@ internal static class RuntimeAsyncSupportHelpers
             "/Project/PropertyGroup/TargetFramework | /Project/PropertyGroup/TargetFrameworks"
         );
 
-        return
-        [
-            .. nodes
-                ?.OfType<XmlElement>()
-                .SelectMany(node =>
-                    node.InnerText.Split(
-                        separator: ';',
-                        options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-                    )
-                )
-                ?? [],
-        ];
+        return [.. nodes?.OfType<XmlElement>().SelectMany(node => ProjectValueHelpers.SplitList(node.InnerText)) ?? []];
     }
 
     private static bool IsRuntimeAsyncCapableFramework(string framework)
@@ -134,11 +123,6 @@ internal static class RuntimeAsyncSupportHelpers
 
     private static int? ParseMajorVersion(string? version)
     {
-        if (string.IsNullOrWhiteSpace(version))
-        {
-            return null;
-        }
-
         ReadOnlySpan<char> span = version.AsSpan();
         int dot = span.IndexOf('.');
         ReadOnlySpan<char> major = dot < 0 ? span : span[..dot];

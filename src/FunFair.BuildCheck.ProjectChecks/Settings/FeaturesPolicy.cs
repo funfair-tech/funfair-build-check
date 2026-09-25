@@ -32,12 +32,7 @@ public sealed class FeaturesPolicy : IProjectCheck
 
         IReadOnlyList<string> runtimeAsyncFeatures = this.CheckFeatureValues(project);
 
-        if (runtimeAsyncFeatures.Count == 0)
-        {
-            return;
-        }
-
-        if (!await project.SupportsRuntimeAsyncFeatureAsync(cancellationToken))
+        if (runtimeAsyncFeatures.Count > 0 && !await project.SupportsRuntimeAsyncFeatureAsync(cancellationToken))
         {
             foreach (string feature in runtimeAsyncFeatures)
             {
@@ -57,12 +52,7 @@ public sealed class FeaturesPolicy : IProjectCheck
         {
             IReadOnlyList<FeatureEntry> features =
             [
-                .. element
-                    .InnerText.Split(
-                        separator: ';',
-                        options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-                    )
-                    .Select(FeatureEntry.Parse),
+                .. ProjectValueHelpers.SplitList(element.InnerText).Select(FeatureEntry.Parse),
             ];
 
             this.CheckForDuplicates(project: project, features: features);

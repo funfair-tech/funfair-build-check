@@ -483,12 +483,19 @@ internal static class ProjectValueHelpers
     /// <param name="value">The raw semicolon-separated attribute or element value.</param>
     public static HashSet<string> ToAssetSet(string value)
     {
-        return new HashSet<string>(
-            value.Split(
-                separator: ';',
-                options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-            ),
-            comparer: StringComparer.OrdinalIgnoreCase
+        return new HashSet<string>(SplitList(value), comparer: StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    ///     Splits a semicolon-separated MSBuild list (e.g. <c>Features</c> or <c>TargetFrameworks</c>) into its
+    ///     trimmed, non-empty entries, preserving order and duplicates.
+    /// </summary>
+    /// <param name="value">The raw semicolon-separated element value.</param>
+    public static string[] SplitList(string value)
+    {
+        return value.Split(
+            separator: ';',
+            options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
         );
     }
 }
