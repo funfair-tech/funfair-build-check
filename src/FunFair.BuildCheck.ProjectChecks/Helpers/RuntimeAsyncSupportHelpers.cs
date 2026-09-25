@@ -98,7 +98,7 @@ internal static class RuntimeAsyncSupportHelpers
                 return ExtractSdkMajorVersion(document.RootElement);
             }
         }
-        catch (Exception exception) when (exception is JsonException or IOException)
+        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {
             // an unreadable or malformed global.json cannot tell us the framework
             return null;
