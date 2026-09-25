@@ -142,7 +142,7 @@ internal static class RuntimeAsyncSupportHelpers
 
     private static string? FindNearestGlobalJson(string projectFolder)
     {
-        string? folder = projectFolder;
+        string? folder = Path.GetFullPath(projectFolder);
 
         while (!string.IsNullOrWhiteSpace(folder))
         {

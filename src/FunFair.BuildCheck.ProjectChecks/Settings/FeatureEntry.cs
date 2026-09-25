@@ -15,6 +15,6 @@ internal readonly record struct FeatureEntry(string Raw, string Name, string Val
             return new(Raw: raw, Name: raw, Value: string.Empty);
         }
 
-        return new(Raw: raw, Name: raw[..separator].Trim(), Value: raw[(separator + 1)..].Trim());
+        return new(Raw: raw, Name: raw[..separator], Value: raw[(separator + 1)..]);
     }
 }

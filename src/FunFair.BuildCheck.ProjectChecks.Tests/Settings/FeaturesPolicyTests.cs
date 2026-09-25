@@ -35,7 +35,6 @@ public sealed class FeaturesPolicyTests : TestBase
     [InlineData("strict;flow-analysis;runtime-async=on", "net11.0-windows")]
     [InlineData("strict;flow-analysis;runtime-async=on", "net11.0;net12.0")]
     [InlineData("STRICT;Flow-Analysis;Runtime-Async=ON", "net11.0")]
-    [InlineData("strict;flow-analysis;runtime-async = on", "net11.0")]
     public async Task WhenFeaturesAreValidNoErrorIsLoggedAsync(string features, string? targetFrameworks)
     {
         CapturingLogger<FeaturesPolicy> logger = await this.CheckAsync(
@@ -57,6 +56,9 @@ public sealed class FeaturesPolicyTests : TestBase
     [InlineData("strict;flow-analysis;runtime-async=maybe", "net11.0", INVALID_RUNTIME_ASYNC_VALUE)]
     [InlineData("strict;flow-analysis;runtime-async=", "net11.0", INVALID_RUNTIME_ASYNC_VALUE)]
     [InlineData("strict;flow-analysis;runtime-async", "net11.0", INVALID_RUNTIME_ASYNC_VALUE)]
+    [InlineData("strict;flow-analysis;runtime-async= on", "net11.0", INVALID_RUNTIME_ASYNC_VALUE)]
+    [InlineData("strict;flow-analysis;runtime-async =on", "net11.0", UNKNOWN_FEATURE)]
+    [InlineData("strict;flow-analysis;runtime-async = on", "net11.0", UNKNOWN_FEATURE)]
     [InlineData("strict;flow-analysis;runtime-async=on", "net10.0", RUNTIME_ASYNC_REQUIRES_NET11)]
     [InlineData("strict;flow-analysis;runtime-async=off", "net10.0", RUNTIME_ASYNC_REQUIRES_NET11)]
     [InlineData("runtime-async=on;strict;flow-analysis", "net10.0", RUNTIME_ASYNC_REQUIRES_NET11)]
@@ -188,6 +190,38 @@ public sealed class FeaturesPolicyTests : TestBase
             {
                 AssertSingleError(logger: logger, expectedEventId: expectedEventId.Value);
             }
+        }
+        finally
+        {
+            Directory.Delete(path: tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task WhenProjectFolderIsRelativeGlobalJsonAboveItIsStillFoundAsync()
+    {
+        string tempDir = CreateTempDirectory();
+
+        try
+        {
+            string projectFolder = Path.Combine(path1: tempDir, path2: "src", path3: "Project");
+            Directory.CreateDirectory(projectFolder);
+
+            await File.WriteAllTextAsync(
+                path: Path.Combine(path1: tempDir, path2: "global.json"),
+                contents: "{\"sdk\":{\"version\":\"11.0.100\"}}",
+                cancellationToken: this.CancellationToken()
+            );
+
+            CapturingLogger<FeaturesPolicy> logger = await this.CheckAsync(
+                project: CreateProject(
+                    features: RUNTIME_ASYNC_ON_FEATURES,
+                    targetFrameworks: null,
+                    folder: Path.GetRelativePath(relativeTo: Environment.CurrentDirectory, path: projectFolder)
+                )
+            );
+
+            Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
         }
         finally
         {
