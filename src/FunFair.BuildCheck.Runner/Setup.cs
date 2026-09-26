@@ -32,6 +32,7 @@ internal static class Setup
             .AddProjectCheck<NoDuplicateProjectSettings>()
             .AddProjectCheck<DoesNotUseDotNetCliToolReference>()
             .AddProjectCheck<DoesNotUseRootNamespace>()
+            .AddProjectCheck<FeaturesPolicy>()
             .AddProjectCheck<LibrariesShouldBePackablePolicy>()
             .AddProjectCheck<MustNotDisableUnexpectedWarnings>()
             .AddProjectCheck<MustSpecifyOutputType>()
