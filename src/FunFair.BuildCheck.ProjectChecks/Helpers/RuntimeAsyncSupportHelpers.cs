@@ -22,15 +22,6 @@ internal static class RuntimeAsyncSupportHelpers
         AllowTrailingCommas = true,
     };
 
-    /// <summary>
-    ///     Determines whether every target framework of the project is one that supports <c>runtime-async</c>
-    ///     (net11.0 or later).
-    /// </summary>
-    /// <remarks>
-    ///     The frameworks declared in the project file are used when present.  Otherwise the major version of the
-    ///     SDK in the nearest <c>global.json</c> is used as the target framework.  If neither is available, the
-    ///     project is treated as not supporting it.
-    /// </remarks>
     public static async ValueTask<bool> SupportsRuntimeAsyncFeatureAsync(
         this ProjectContext project,
         CancellationToken cancellationToken
