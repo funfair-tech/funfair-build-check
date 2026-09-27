@@ -11,5 +11,4 @@ namespace FunFair.BuildCheck.SolutionChecks.Models;
     IncludeFields = false
 )]
 [JsonSerializable(typeof(GlobalJsonPacket))]
-
 internal sealed partial class MustBeSerializable : JsonSerializerContext;
