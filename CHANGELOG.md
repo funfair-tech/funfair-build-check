@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- IncludeAssets override for BenchmarkDotNet (compile;runtime;buildTransitive), required by the BenchmarkDotNet 0.16 build step
 ### Fixed
 ### Changed
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.35.0.4138

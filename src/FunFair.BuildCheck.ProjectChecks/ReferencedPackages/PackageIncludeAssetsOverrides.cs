@@ -11,6 +11,7 @@ public static class PackageIncludeAssetsOverrides
         StringComparer.OrdinalIgnoreCase
     )
     {
+        ["BenchmarkDotNet"] = "compile;runtime;buildTransitive",
         ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
         ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
         ["LibGit2Sharp"] = "all",
