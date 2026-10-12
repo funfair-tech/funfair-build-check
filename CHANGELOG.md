@@ -11,14 +11,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- IncludeAssets override for BenchmarkDotNet (compile;runtime;buildTransitive), required by the BenchmarkDotNet 0.16 build step
 ### Fixed
 ### Changed
-- Dependencies - Updated SonarAnalyzer.CSharp to 10.35.0.4138
-- Dependencies - Updated Roslynator.Analyzers to 5.0.1
-- Dependencies - Updated xunit.analyzers to 2.2.0
-- Dependencies - Updated xunit.v3 to 4.0.2
-- Dependencies - Updated Meziantou.Analyzer to 3.0.299
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -26,6 +20,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
+## [474.2.19] - 2026-10-12
+### Added
+- IncludeAssets override for BenchmarkDotNet (compile;runtime;buildTransitive), required by the BenchmarkDotNet 0.16 build step
+### Changed
+- Dependencies - Updated SonarAnalyzer.CSharp to 10.35.0.4138
+- Dependencies - Updated Roslynator.Analyzers to 5.0.1
+- Dependencies - Updated xunit.analyzers to 2.2.0
+- Dependencies - Updated xunit.v3 to 4.0.2
+- Dependencies - Updated Meziantou.Analyzer to 3.0.299
 
 ## [474.2.18] - 2026-09-26
 ### Changed
