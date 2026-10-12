@@ -61,6 +61,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -117,6 +120,11 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     )]
     [InlineData(
         "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for BenchmarkDotNet; it also needs "buildTransitive" to
+    // keep the build step that applies NoInlining to [Benchmark] methods wired in.
+    [InlineData(
+        "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
