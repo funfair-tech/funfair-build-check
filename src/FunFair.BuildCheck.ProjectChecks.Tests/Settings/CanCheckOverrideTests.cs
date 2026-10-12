@@ -15,7 +15,7 @@ public sealed class CanCheckOverrideTests : TestBase
 {
     // ──────────────────────────────────────────────────────────────
     // XUnitV3ProjectsShouldBeAnExecutable
-    // CanCheck = IsTestProject && ReferencesPackage("xunit.v3")
+    // CanCheck: test projects that reference the xunit.v3 package
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // XUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunner
-    // CanCheck = IsTestProject && (xunit.v3 || xunit.v3.extensibility.core)
+    // CanCheck: test projects that reference xunit.v3 or xunit.v3.extensibility.core
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -415,7 +415,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // JsonSerializerIsReflectionEnabledByDefaultPolicy
-    // CanCheck = IsPackable()
+    // CanCheck: packable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -471,7 +471,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // EnableMicrosoftExtensionsConfigurationBinderSourceGeneratorPolicy
-    // CanCheck = IsPackable()
+    // CanCheck: packable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -533,7 +533,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // EnablePackageValidationPolicy
-    // CanCheck = IsPackable()
+    // CanCheck: packable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -589,7 +589,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // GenerateSbomPolicy
-    // CanCheck = IsPackable()
+    // CanCheck: packable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -645,7 +645,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // IncludeSymbolsPolicy
-    // CanCheck = IsPackable() && !IsDotNetTool()
+    // CanCheck: packable projects that are not dotnet tools
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -701,7 +701,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // OptimizationPreferencePolicy
-    // CanCheck = IsPackable()
+    // CanCheck: packable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -757,7 +757,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // TieredCompilationPolicy
-    // CanCheck = IsPublishable()
+    // CanCheck: publishable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -813,7 +813,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // ValidateExecutableReferencesMatchSelfContainedPolicy
-    // CanCheck = IsPublishable()
+    // CanCheck: publishable projects
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -869,7 +869,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // MustEnableNullable
-    // CanCheck = repositorySettings.IsNullableGloballyEnforced
+    // CanCheck: repositories where nullable is globally enforced
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -930,7 +930,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // PublishableProjectsShouldEnableRequestDelegateGeneratorPolicy
-    // CanCheck = OutputType=="Exe" && IsPublishable()
+    // CanCheck: publishable projects with an Exe output type
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -992,7 +992,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // TestHarnessExeProjectsMustSetIsTestProjectToFalse
-    // CanCheck = name ends with .TestHarness && OutputType==Exe
+    // CanCheck: projects named *.TestHarness with an Exe output type
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -1065,7 +1065,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // TestHarnessExeProjectsMustSetTestingPlatformDotnetTestSupportToFalse
-    // CanCheck = name ends with .TestHarness && OutputType==Exe
+    // CanCheck: projects named *.TestHarness with an Exe output type
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -1138,7 +1138,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // TestHarnessExeProjectsMustSetIsTestingPlatformApplicationToFalse
-    // CanCheck = name ends with .TestHarness && OutputType==Exe
+    // CanCheck: projects named *.TestHarness with an Exe output type
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -1255,7 +1255,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
     // ──────────────────────────────────────────────────────────────
     // SuppressTrimAnalysisWarningsMustBeFalsePolicy
-    // CanCheck = project.HasProperty("SuppressTrimAnalysisWarnings")
+    // CanCheck: projects that set the SuppressTrimAnalysisWarnings property
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
