@@ -17,6 +17,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.11.0
 - Dependencies - Updated Meziantou.Analyzer to 3.0.303
 - Dependencies - Updated Microsoft.Extensions to 10.0.13
+- Dependencies - Updated FunFair.CodeAnalysis to 7.2.19.2499
 ### Deprecated
 ### Removed
 ### Deployment Changes
