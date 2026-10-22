@@ -1322,7 +1322,7 @@ public sealed class CanCheckOverrideTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
-    private async Task<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(ProjectContext project)
+    private async ValueTask<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(ProjectContext project)
     {
         IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
         CapturingLogger logger = new();
