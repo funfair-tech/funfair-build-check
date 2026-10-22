@@ -15,6 +15,7 @@ public sealed class MustNotDefinePropertyTests : TestBase
     [InlineData("CodeAnalysisRuleSet")]
     [InlineData("IncludeOpenAPIAnalyzers")]
     [InlineData("WarningsNotAsErrors")]
+    [InlineData("EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")]
     public async Task WhenPropertyIsAbsentNoErrorIsLoggedAsync(string propertyName)
     {
         XmlDocument doc = new();
@@ -33,6 +34,7 @@ public sealed class MustNotDefinePropertyTests : TestBase
     [InlineData("CodeAnalysisRuleSet", "rules.ruleset")]
     [InlineData("IncludeOpenAPIAnalyzers", "true")]
     [InlineData("WarningsNotAsErrors", "CS0618")]
+    [InlineData("EnableMicrosoftExtensionsConfigurationBinderSourceGenerator", "true")]
     public async Task WhenPropertyIsPresentErrorIsLoggedAsync(string propertyName, string value)
     {
         XmlDocument doc = new();
@@ -53,6 +55,7 @@ public sealed class MustNotDefinePropertyTests : TestBase
     [InlineData("CodeAnalysisRuleSet")]
     [InlineData("IncludeOpenAPIAnalyzers")]
     [InlineData("WarningsNotAsErrors")]
+    [InlineData("EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")]
     public async Task WhenPropertyIsPresentButEmptyErrorIsLoggedAsync(string propertyName)
     {
         XmlDocument doc = new();
