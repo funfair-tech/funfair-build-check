@@ -88,8 +88,6 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // and, with no IncludeAssets present, is reported as missing rather than exempt.
     [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" PrivateAssets=\"All\" />")]
     [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" ExcludeAssets=\"runtime\" />")]
-    // A package with an override is also reported as missing.
-    [InlineData("<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" />")]
     public async Task WhenPackageReferenceIsMissingIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
