@@ -93,9 +93,9 @@ public static class TrivialProjectChecksRegistration
                 LoggerAwareCanCheck: null
             ),
             new(
-                PropertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
+                PropertyName: "EnableConfigurationBindingGenerator",
                 RequiredValue: "true",
-                CanCheck: static project => project.IsPackable(),
+                CanCheck: static project => project.IsPackable() || project.IsPublishable(),
                 LoggerAwareCanCheck: null
             ),
             new(
