@@ -64,6 +64,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime;analyzers;build;buildTransitive\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -125,6 +128,11 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // keep the build step that applies NoInlining to [Benchmark] methods wired in.
     [InlineData(
         "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for Microsoft.Extensions.Configuration.Binder; it also needs
+    // "analyzers;build;buildTransitive" to keep its configuration binding source generator wired in.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
