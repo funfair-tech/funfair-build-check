@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
@@ -67,6 +68,10 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime;analyzers;build;buildTransitive\" />"
     )]
+    // Override comparison is an order-independent, case-insensitive set match.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"buildTransitive;Build;analyzers;runtime;compile\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -83,11 +88,32 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // and, with no IncludeAssets present, is reported as missing rather than exempt.
     [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" PrivateAssets=\"All\" />")]
     [InlineData("<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" ExcludeAssets=\"runtime\" />")]
+    // A package with an override is also reported as missing.
+    [InlineData("<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" />")]
     public async Task WhenPackageReferenceIsMissingIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
 
         Assert.Contains(entries, e => e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS);
+    }
+
+    [Fact]
+    public async Task WhenPackageWithOverrideIsMissingIncludeAssetsErrorReportsOverrideValueAsync()
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(
+            "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" />"
+        );
+
+        Assert.Contains(
+            entries,
+            e =>
+                e.Level == LogLevel.Error
+                && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS
+                && e.Message.Contains(
+                    value: "(expected compile;runtime;analyzers;build;buildTransitive)",
+                    comparisonType: StringComparison.Ordinal
+                )
+        );
     }
 
     [Theory]
