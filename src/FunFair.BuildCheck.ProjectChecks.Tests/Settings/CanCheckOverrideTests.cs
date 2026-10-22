@@ -472,6 +472,40 @@ public sealed class CanCheckOverrideTests : TestBase
     }
 
     // ──────────────────────────────────────────────────────────────
+    // EnableMicrosoftExtensionsConfigurationBinderSourceGenerator
+    // Must not be defined in any project (production registration)
+    // ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task WhenEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorIsAbsentNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>");
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
+
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError
+        );
+    }
+
+    [Fact]
+    public async Task WhenEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorIsDefinedErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><EnableMicrosoftExtensionsConfigurationBinderSourceGenerator>true</EnableMicrosoftExtensionsConfigurationBinderSourceGenerator></PropertyGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
+
+        Assert.Contains(entries, IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError);
+    }
+
+    // ──────────────────────────────────────────────────────────────
     // EnableConfigurationBindingGeneratorPolicy
     // CanCheck: packable or publishable projects (production registration)
     // ──────────────────────────────────────────────────────────────
@@ -1343,6 +1377,7 @@ public sealed class CanCheckOverrideTests : TestBase
 
         await using ServiceProvider serviceProvider = new ServiceCollection()
             .AddSingleton<ILogger<SimplePropertyProjectCheckBase>>(logger)
+            .AddSingleton<ILogger<MustNotDefinePropertyProjectCheckBase>>(logger)
             .RegisterGeneralTrivialProjectChecks(repositorySettings)
             .BuildServiceProvider();
 
@@ -1352,6 +1387,15 @@ public sealed class CanCheckOverrideTests : TestBase
         }
 
         return logger.Entries;
+    }
+
+    private static bool IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError(CapturedLogEntry entry)
+    {
+        return entry.Level == LogLevel.Error
+            && entry.Message.Contains(
+                value: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
+                comparisonType: StringComparison.Ordinal
+            );
     }
 
     private static bool IsEnableConfigurationBindingGeneratorError(CapturedLogEntry entry)
