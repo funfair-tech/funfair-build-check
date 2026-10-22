@@ -14,7 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 ### Changed
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.17.1
-- TBD - to be finalized after review
+- EnableConfigurationBindingGenerator=true is now required instead of EnableMicrosoftExtensionsConfigurationBinderSourceGenerator (which no package reads), and is now checked on publishable as well as packable projects; projects must set EnableConfigurationBindingGenerator so the configuration binding source generator runs
 ### Deprecated
 ### Removed
 ### Deployment Changes
