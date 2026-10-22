@@ -20,6 +20,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.20.2501
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.17.0
 - Dependencies - Updated Meziantou.Analyzer to 3.0.316
+- MustHaveIncludeAssetsOnPackageReference now requires IncludeAssets compile;runtime;analyzers;build;buildTransitive for Microsoft.Extensions.Configuration.Binder so its configuration binding source generator runs; projects referencing it with compile;runtime must update to the new value
 ### Deprecated
 ### Removed
 ### Deployment Changes

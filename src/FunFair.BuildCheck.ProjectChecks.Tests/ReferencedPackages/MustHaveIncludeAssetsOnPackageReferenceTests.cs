@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
@@ -64,6 +65,13 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime;analyzers;build;buildTransitive\" />"
+    )]
+    // Override comparison is an order-independent, case-insensitive set match.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"buildTransitive;Build;analyzers;runtime;compile\" />"
+    )]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -85,6 +93,25 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
 
         Assert.Contains(entries, e => e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS);
+    }
+
+    [Fact]
+    public async Task WhenPackageWithOverrideIsMissingIncludeAssetsErrorReportsOverrideValueAsync()
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(
+            "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" />"
+        );
+
+        Assert.Contains(
+            entries,
+            e =>
+                e.Level == LogLevel.Error
+                && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS
+                && e.Message.Contains(
+                    value: "(expected compile;runtime;analyzers;build;buildTransitive)",
+                    comparisonType: StringComparison.Ordinal
+                )
+        );
     }
 
     [Theory]
@@ -125,6 +152,11 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // keep the build step that applies NoInlining to [Benchmark] methods wired in.
     [InlineData(
         "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for Microsoft.Extensions.Configuration.Binder; it also needs
+    // "analyzers;build;buildTransitive" to keep its configuration binding source generator wired in.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
