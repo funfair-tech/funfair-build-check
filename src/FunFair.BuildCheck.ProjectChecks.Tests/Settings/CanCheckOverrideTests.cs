@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
 using FunFair.BuildCheck.ProjectChecks.Settings;
 using FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
 using FunFair.Test.Common;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
@@ -470,65 +472,78 @@ public sealed class CanCheckOverrideTests : TestBase
     }
 
     // ──────────────────────────────────────────────────────────────
-    // EnableMicrosoftExtensionsConfigurationBinderSourceGeneratorPolicy
-    // CanCheck: packable projects
+    // EnableConfigurationBindingGeneratorPolicy
+    // CanCheck: packable or publishable projects (production registration)
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task WhenEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorPolicyPropertyIsCorrectAndCanCheckIsTrueNoErrorIsLoggedAsync()
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyPropertyIsCorrectAndProjectIsPackableOnlyNoErrorIsLoggedAsync()
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable><EnableMicrosoftExtensionsConfigurationBinderSourceGenerator>true</EnableMicrosoftExtensionsConfigurationBinderSourceGenerator></PropertyGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable><IsPublishable>false</IsPublishable><EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator></PropertyGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorCheck(
-            logger
-        );
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
     }
 
     [Fact]
-    public async Task WhenEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorPolicyPropertyIsAbsentAndCanCheckIsTrueErrorIsLoggedAsync()
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyPropertyIsAbsentAndProjectIsPackableOnlyErrorIsLoggedAsync()
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable></PropertyGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>true</IsPackable><IsPublishable>false</IsPublishable></PropertyGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorCheck(
-            logger
-        );
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
     }
 
     [Fact]
-    public async Task WhenEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorPolicyCanCheckIsFalseNoErrorIsLoggedAsync()
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyPropertyIsCorrectAndProjectIsPublishableOnlyNoErrorIsLoggedAsync()
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>false</IsPackable></PropertyGroup></Project>"
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>false</IsPackable><IsPublishable>true</IsPublishable><EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator></PropertyGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
+
+        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
+    }
+
+    [Fact]
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyPropertyIsAbsentAndProjectIsPublishableOnlyErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>false</IsPackable><IsPublishable>true</IsPublishable></PropertyGroup></Project>"
         );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
+    }
+
+    [Fact]
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyCanCheckIsFalseBecauseNeitherPackableNorPublishableNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>false</IsPackable><IsPublishable>false</IsPublishable></PropertyGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
+
+        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1307,16 +1322,33 @@ public sealed class CanCheckOverrideTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
-    private static SimplePropertyProjectCheckBase CreateEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorCheck(
-        CapturingLogger logger
-    )
+    private async Task<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(ProjectContext project)
     {
-        return CreateSimpleCheck(
-            propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPackable(project)
-        );
+        IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
+        CapturingLogger logger = new();
+        IServiceProvider serviceProvider = GetSubstitute<IServiceProvider>();
+        serviceProvider.GetService(typeof(ILogger<SimplePropertyProjectCheckBase>)).Returns(logger);
+
+        IServiceCollection services = new ServiceCollection().RegisterGeneralTrivialProjectChecks(repositorySettings);
+
+        foreach (ServiceDescriptor descriptor in services)
+        {
+            if (descriptor.ImplementationFactory?.Invoke(serviceProvider) is IProjectCheck check)
+            {
+                await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+            }
+        }
+
+        return logger.Entries;
+    }
+
+    private static bool IsEnableConfigurationBindingGeneratorError(CapturedLogEntry entry)
+    {
+        return entry.Level == LogLevel.Error
+            && entry.Message.Contains(
+                value: "EnableConfigurationBindingGenerator",
+                comparisonType: StringComparison.Ordinal
+            );
     }
 
     private static SimplePropertyProjectCheckBase CreateEnablePackageValidationCheck(CapturingLogger logger)
