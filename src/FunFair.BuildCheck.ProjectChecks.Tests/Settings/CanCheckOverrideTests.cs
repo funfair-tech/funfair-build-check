@@ -533,6 +533,20 @@ public sealed class CanCheckOverrideTests : TestBase
     }
 
     [Fact]
+    public async Task WhenEnableConfigurationBindingGeneratorPolicyPropertyIsAbsentAndIsPublishableIsAbsentErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><IsPackable>false</IsPackable></PropertyGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
+
+        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
+    }
+
+    [Fact]
     public async Task WhenEnableConfigurationBindingGeneratorPolicyCanCheckIsFalseBecauseNeitherPackableNorPublishableNoErrorIsLoggedAsync()
     {
         XmlDocument doc = new();
