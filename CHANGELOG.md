@@ -13,6 +13,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+
+## [474.2.20] - 2026-10-22
+### Changed
 - Dependencies - Updated Microsoft.VisualStudio.Threading.Analyzers to 18.12.1
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.11.0
 - Dependencies - Updated Microsoft.Extensions to 10.0.13
@@ -21,13 +31,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.17.0
 - Dependencies - Updated Meziantou.Analyzer to 3.0.316
 - MustHaveIncludeAssetsOnPackageReference now requires IncludeAssets compile;runtime;analyzers;build;buildTransitive for Microsoft.Extensions.Configuration.Binder so its configuration binding source generator runs; projects referencing it with compile;runtime must update to the new value
-### Deprecated
-### Removed
-### Deployment Changes
-
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
 
 ## [474.2.19] - 2026-10-12
 ### Added
