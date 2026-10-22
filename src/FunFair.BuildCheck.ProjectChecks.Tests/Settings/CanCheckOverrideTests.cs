@@ -1326,17 +1326,15 @@ public sealed class CanCheckOverrideTests : TestBase
     {
         IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
         CapturingLogger logger = new();
-        IServiceProvider serviceProvider = GetSubstitute<IServiceProvider>();
-        serviceProvider.GetService(typeof(ILogger<SimplePropertyProjectCheckBase>)).Returns(logger);
 
-        IServiceCollection services = new ServiceCollection().RegisterGeneralTrivialProjectChecks(repositorySettings);
+        await using ServiceProvider serviceProvider = new ServiceCollection()
+            .AddSingleton<ILogger<SimplePropertyProjectCheckBase>>(logger)
+            .RegisterGeneralTrivialProjectChecks(repositorySettings)
+            .BuildServiceProvider();
 
-        foreach (ServiceDescriptor descriptor in services)
+        foreach (IProjectCheck check in serviceProvider.GetServices<IProjectCheck>())
         {
-            if (descriptor.ImplementationFactory?.Invoke(serviceProvider) is IProjectCheck check)
-            {
-                await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-            }
+            await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
         }
 
         return logger.Entries;
