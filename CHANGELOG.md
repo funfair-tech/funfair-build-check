@@ -14,6 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 ### Changed
 - EnableConfigurationBindingGenerator=true is now required instead of EnableMicrosoftExtensionsConfigurationBinderSourceGenerator (which no package reads), and is now checked on publishable as well as packable projects; projects must set EnableConfigurationBindingGenerator so the configuration binding source generator runs
+- Projects must now remove EnableMicrosoftExtensionsConfigurationBinderSourceGenerator, as buildcheck now reports it as an error in every project; it is replaced by EnableConfigurationBindingGenerator
 ### Deprecated
 ### Removed
 ### Deployment Changes
