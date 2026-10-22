@@ -12,7 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
-- TBD - to be finalized after review
+- MustHaveIncludeAssetsOnPackageReference now expects compile;runtime;analyzers;build;buildTransitive in IncludeAssets for Microsoft.Extensions.Configuration.Binder, so its configuration binding source generator runs in projects that use it
 ### Changed
 - Dependencies - Updated Microsoft.VisualStudio.Threading.Analyzers to 18.12.1
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.11.0
