@@ -10,6 +10,11 @@ namespace FunFair.BuildCheck.ProjectChecks.Settings;
 
 public static class TrivialProjectChecksRegistration
 {
+    private static readonly IReadOnlyList<string> MustNotDefineGeneralProperties =
+    [
+        "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
+    ];
+
     private static readonly IReadOnlyList<string> MustNotDefineStaticCodeAnalysisProperties =
     [
         "CodeAnalysisRuleSet",
@@ -24,6 +29,8 @@ public static class TrivialProjectChecksRegistration
     {
         services.AddSimplePropertyChecks(GetGeneralSimpleChecks(repositorySettings));
         services.AddSimplePropertyChecks(GetTestHarnessChecks());
+
+        services.AddMustNotDefinePropertyChecks(MustNotDefineGeneralProperties);
 
         return services;
     }
@@ -93,9 +100,9 @@ public static class TrivialProjectChecksRegistration
                 LoggerAwareCanCheck: null
             ),
             new(
-                PropertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
+                PropertyName: "EnableConfigurationBindingGenerator",
                 RequiredValue: "true",
-                CanCheck: static project => project.IsPackable(),
+                CanCheck: static project => project.IsPackable() || project.IsPublishable(),
                 LoggerAwareCanCheck: null
             ),
             new(
@@ -296,6 +303,17 @@ public static class TrivialProjectChecksRegistration
                 logger: logger
             );
         });
+    }
+
+    private static void AddMustNotDefinePropertyChecks(
+        this IServiceCollection services,
+        IReadOnlyList<string> propertyNames
+    )
+    {
+        foreach (string propertyName in propertyNames)
+        {
+            services.AddMustNotDefinePropertyCheck(propertyName);
+        }
     }
 
     private static void AddMustNotDefinePropertyCheck(this IServiceCollection services, string propertyName)

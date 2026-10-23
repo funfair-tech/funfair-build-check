@@ -6,6 +6,7 @@
     <DebuggerSupport>true</DebuggerSupport>
     <Description>Dot net core build checking tool.</Description>
     <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <EnableMicrosoftExtensionsConfigurationBinderSourceGenerator>true</EnableMicrosoftExtensionsConfigurationBinderSourceGenerator>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <EnablePackageValidation>true</EnablePackageValidation>
@@ -64,7 +65,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Credfeto.Enumeration.Source.Generation.Attributes" Version="1.2.154.2267" IncludeAssets="compile;runtime" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.13" IncludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.13" IncludeAssets="compile;runtime;analyzers;build;buildTransitive" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="10.0.13" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" IncludeAssets="compile;runtime" />
   </ItemGroup>
