@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
@@ -29,12 +30,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldBeAnExecutableCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        );
     }
 
     [Fact]
@@ -46,12 +50,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldBeAnExecutableCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "OutputType"));
     }
 
     [Fact]
@@ -62,12 +66,15 @@ public sealed class CanCheckOverrideTests : TestBase
         doc.LoadXml("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>");
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldBeAnExecutableCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        );
     }
 
     [Fact]
@@ -80,12 +87,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldBeAnExecutableCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -225,14 +235,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunnerCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        );
     }
 
     [Fact]
@@ -244,14 +255,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunnerCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        );
     }
 
     [Fact]
@@ -262,14 +274,15 @@ public sealed class CanCheckOverrideTests : TestBase
         doc.LoadXml("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>");
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunnerCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        );
     }
 
     [Fact]
@@ -282,14 +295,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateXUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunnerCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -429,12 +443,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateJsonSerializerIsReflectionEnabledByDefaultCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        );
     }
 
     [Fact]
@@ -446,12 +460,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateJsonSerializerIsReflectionEnabledByDefaultCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        );
     }
 
     [Fact]
@@ -463,12 +477,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateJsonSerializerIsReflectionEnabledByDefaultCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -487,7 +501,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         Assert.DoesNotContain(
             collection: entries,
-            filter: IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError
+            filter: static e =>
+                IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
         );
     }
 
@@ -502,7 +517,11 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(entries, IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError);
+        Assert.Contains(
+            entries,
+            static e =>
+                IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -521,7 +540,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     [Fact]
@@ -535,7 +557,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     [Fact]
@@ -549,7 +574,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     [Fact]
@@ -563,7 +591,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     [Fact]
@@ -577,7 +608,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(entries, IsEnableConfigurationBindingGeneratorError);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     [Fact]
@@ -591,7 +625,10 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(collection: entries, filter: IsEnableConfigurationBindingGeneratorError);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -608,12 +645,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnablePackageValidationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
+        );
     }
 
     [Fact]
@@ -625,12 +665,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnablePackageValidationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "EnablePackageValidation"));
     }
 
     [Fact]
@@ -642,12 +682,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateEnablePackageValidationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -664,12 +707,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateGenerateSbomCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "GenerateSBOM")
+        );
     }
 
     [Fact]
@@ -681,12 +724,9 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateGenerateSbomCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "GenerateSBOM"));
     }
 
     [Fact]
@@ -698,12 +738,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateGenerateSbomCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "GenerateSBOM")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -720,12 +760,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateIncludeSymbolsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IncludeSymbols")
+        );
     }
 
     [Fact]
@@ -737,12 +780,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateIncludeSymbolsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "IncludeSymbols"));
     }
 
     [Fact]
@@ -754,12 +797,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateIncludeSymbolsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPackagingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IncludeSymbols")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -776,12 +822,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateOptimizationPreferenceCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "OptimizationPreference")
+        );
     }
 
     [Fact]
@@ -793,12 +839,9 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateOptimizationPreferenceCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "OptimizationPreference"));
     }
 
     [Fact]
@@ -810,12 +853,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateOptimizationPreferenceCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "OptimizationPreference")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -832,12 +875,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTieredCompilationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "TieredCompilation")
+        );
     }
 
     [Fact]
@@ -849,12 +892,9 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTieredCompilationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "TieredCompilation"));
     }
 
     [Fact]
@@ -866,12 +906,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTieredCompilationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "TieredCompilation")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -888,12 +928,16 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateValidateExecutableReferencesMatchSelfContainedCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e =>
+                IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        );
     }
 
     [Fact]
@@ -905,12 +949,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateValidateExecutableReferencesMatchSelfContainedCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        );
     }
 
     [Fact]
@@ -922,12 +969,16 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateValidateExecutableReferencesMatchSelfContainedCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e =>
+                IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -947,12 +998,15 @@ public sealed class CanCheckOverrideTests : TestBase
         IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
         repositorySettings.IsNullableGloballyEnforced.Returns(true);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateMustEnableNullableCheck(repositorySettings, logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(
+            project: project,
+            repositorySettings: repositorySettings
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "Nullable")
+        );
     }
 
     [Fact]
@@ -965,12 +1019,12 @@ public sealed class CanCheckOverrideTests : TestBase
         IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
         repositorySettings.IsNullableGloballyEnforced.Returns(true);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateMustEnableNullableCheck(repositorySettings, logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(
+            project: project,
+            repositorySettings: repositorySettings
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "Nullable"));
     }
 
     [Fact]
@@ -983,12 +1037,15 @@ public sealed class CanCheckOverrideTests : TestBase
         IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
         repositorySettings.IsNullableGloballyEnforced.Returns(false);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateMustEnableNullableCheck(repositorySettings, logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(
+            project: project,
+            repositorySettings: repositorySettings
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "Nullable")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1005,14 +1062,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreatePublishableProjectsShouldEnableRequestDelegateGeneratorCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
+        );
     }
 
     [Fact]
@@ -1024,14 +1082,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreatePublishableProjectsShouldEnableRequestDelegateGeneratorCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator"));
     }
 
     [Fact]
@@ -1043,14 +1099,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreatePublishableProjectsShouldEnableRequestDelegateGeneratorCheck(
-            logger
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1067,12 +1124,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestProjectCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        );
     }
 
     [Fact]
@@ -1084,12 +1141,9 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestProjectCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "IsTestProject"));
     }
 
     [Fact]
@@ -1101,12 +1155,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestProjectCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        );
     }
 
     [Fact]
@@ -1118,12 +1172,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestProjectCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1140,12 +1194,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessTestingPlatformDotnetTestSupportCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        );
     }
 
     [Fact]
@@ -1157,12 +1211,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessTestingPlatformDotnetTestSupportCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(
+            entries,
+            static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        );
     }
 
     [Fact]
@@ -1174,12 +1228,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessTestingPlatformDotnetTestSupportCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        );
     }
 
     [Fact]
@@ -1191,12 +1245,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessTestingPlatformDotnetTestSupportCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1213,12 +1267,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestingPlatformApplicationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        );
     }
 
     [Fact]
@@ -1230,12 +1284,9 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestingPlatformApplicationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication"));
     }
 
     [Fact]
@@ -1247,12 +1298,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestingPlatformApplicationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        );
     }
 
     [Fact]
@@ -1264,12 +1315,12 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "MyProject.TestHarness", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateTestHarnessIsTestingPlatformApplicationCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        );
     }
 
     // ──────────────────────────────────────────────────────────────
@@ -1328,12 +1379,15 @@ public sealed class CanCheckOverrideTests : TestBase
         doc.LoadXml("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup></PropertyGroup></Project>");
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateSuppressTrimAnalysisWarningsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterStaticCodeAnalysisTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
+        );
     }
 
     [Fact]
@@ -1345,12 +1399,15 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateSuppressTrimAnalysisWarningsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterStaticCodeAnalysisTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+        Assert.DoesNotContain(
+            collection: entries,
+            filter: static e => IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
+        );
     }
 
     [Fact]
@@ -1362,23 +1419,45 @@ public sealed class CanCheckOverrideTests : TestBase
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
-        CapturingLogger logger = new();
-        SimplePropertyProjectCheckBase check = CreateSuppressTrimAnalysisWarningsCheck(logger);
+        IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredChecksAsync(
+            project: project,
+            register: static services => services.RegisterStaticCodeAnalysisTrivialProjectChecks()
+        );
 
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(entries, static e => IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings"));
     }
 
-    private async ValueTask<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(ProjectContext project)
+    private ValueTask<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(in ProjectContext project)
     {
-        IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
+        return this.RunRegisteredGeneralChecksAsync(
+            project: project,
+            repositorySettings: GetSubstitute<IRepositorySettings>()
+        );
+    }
+
+    private ValueTask<IReadOnlyList<CapturedLogEntry>> RunRegisteredGeneralChecksAsync(
+        in ProjectContext project,
+        IRepositorySettings repositorySettings
+    )
+    {
+        return this.RunRegisteredChecksAsync(
+            project: project,
+            register: services => services.RegisterGeneralTrivialProjectChecks(repositorySettings)
+        );
+    }
+
+    private async ValueTask<IReadOnlyList<CapturedLogEntry>> RunRegisteredChecksAsync(
+        ProjectContext project,
+        Func<IServiceCollection, IServiceCollection> register
+    )
+    {
         CapturingLogger logger = new();
 
-        await using ServiceProvider serviceProvider = new ServiceCollection()
-            .AddSingleton<ILogger<SimplePropertyProjectCheckBase>>(logger)
-            .AddSingleton<ILogger<MustNotDefinePropertyProjectCheckBase>>(logger)
-            .RegisterGeneralTrivialProjectChecks(repositorySettings)
+        await using ServiceProvider serviceProvider = register(
+                new ServiceCollection()
+                    .AddSingleton<ILogger<SimplePropertyProjectCheckBase>>(logger)
+                    .AddSingleton<ILogger<MustNotDefinePropertyProjectCheckBase>>(logger)
+            )
             .BuildServiceProvider();
 
         foreach (IProjectCheck check in serviceProvider.GetServices<IProjectCheck>())
@@ -1389,290 +1468,12 @@ public sealed class CanCheckOverrideTests : TestBase
         return logger.Entries;
     }
 
-    private static bool IsEnableMicrosoftExtensionsConfigurationBinderSourceGeneratorError(CapturedLogEntry entry)
+    // Every registration also runs checks that always fire on these minimal projects, so assertions
+    // must only consider errors for the property under test. Matching whole tokens stops one property
+    // name matching another that contains it (e.g. TieredCompilation and TieredPGO share a prefix).
+    private static bool IsPropertyError(in CapturedLogEntry entry, string propertyName)
     {
         return entry.Level == LogLevel.Error
-            && entry.Message.Contains(
-                value: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator",
-                comparisonType: StringComparison.Ordinal
-            );
-    }
-
-    private static bool IsEnableConfigurationBindingGeneratorError(CapturedLogEntry entry)
-    {
-        return entry.Level == LogLevel.Error
-            && entry.Message.Contains(
-                value: "EnableConfigurationBindingGenerator",
-                comparisonType: StringComparison.Ordinal
-            );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateEnablePackageValidationCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "EnablePackageValidation",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPackable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateGenerateSbomCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "GenerateSBOM",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPackable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateIncludeSymbolsCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "IncludeSymbols",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPackable(project) && !IsDotNetTool(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateJsonSerializerIsReflectionEnabledByDefaultCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "JsonSerializerIsReflectionEnabledByDefault",
-            requiredValue: "false",
-            logger: logger,
-            canCheck: static project => IsPackable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateMustEnableNullableCheck(
-        IRepositorySettings repositorySettings,
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "Nullable",
-            requiredValue: "enable",
-            logger: logger,
-            canCheck: _ => repositorySettings.IsNullableGloballyEnforced
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateOptimizationPreferenceCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "OptimizationPreference",
-            requiredValue: "speed",
-            logger: logger,
-            canCheck: static project => IsPackable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateTieredCompilationCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "TieredCompilation",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPublishable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateValidateExecutableReferencesMatchSelfContainedCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "ValidateExecutableReferencesMatchSelfContained",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project => IsPublishable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreatePublishableProjectsShouldEnableRequestDelegateGeneratorCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "EnableRequestDelegateGenerator",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project =>
-                StringComparer.OrdinalIgnoreCase.Equals(GetOutputType(project), "Exe") && IsPublishable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateTestHarnessIsTestProjectCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "IsTestProject",
-            requiredValue: "false",
-            logger: logger,
-            canCheck: static project => IsTestHarnessExecutable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateTestHarnessTestingPlatformDotnetTestSupportCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "TestingPlatformDotnetTestSupport",
-            requiredValue: "false",
-            logger: logger,
-            canCheck: static project => IsTestHarnessExecutable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateTestHarnessIsTestingPlatformApplicationCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "IsTestingPlatformApplication",
-            requiredValue: "false",
-            logger: logger,
-            canCheck: static project => IsTestHarnessExecutable(project)
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateXUnitV3ProjectsShouldBeAnExecutableCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "OutputType",
-            requiredValue: "Exe",
-            logger: logger,
-            canCheck: static project =>
-                !IsExplicitlyNotTestProject(project) && IsTestProject(project) && ReferencesPackage(project, "xunit.v3")
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateXUnitV3ProjectsShouldDefineUseMicrosoftTestingPlatformRunnerCheck(
-        CapturingLogger logger
-    )
-    {
-        return CreateSimpleCheck(
-            propertyName: "UseMicrosoftTestingPlatformRunner",
-            requiredValue: "true",
-            logger: logger,
-            canCheck: static project =>
-                !IsExplicitlyNotTestProject(project)
-                && IsTestProject(project)
-                && (ReferencesPackage(project, "xunit.v3") || ReferencesPackage(project, "xunit.v3.extensibility.core"))
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateSuppressTrimAnalysisWarningsCheck(CapturingLogger logger)
-    {
-        return CreateSimpleCheck(
-            propertyName: "SuppressTrimAnalysisWarnings",
-            requiredValue: "false",
-            logger: logger,
-            canCheck: static project => HasProperty(project, "SuppressTrimAnalysisWarnings")
-        );
-    }
-
-    private static SimplePropertyProjectCheckBase CreateSimpleCheck(
-        string propertyName,
-        string requiredValue,
-        CapturingLogger logger,
-        Func<ProjectContext, bool>? canCheck = null
-    )
-    {
-        return new(propertyName: propertyName, requiredValue: requiredValue, canCheck: canCheck, logger: logger);
-    }
-
-    private static string GetOutputType(in ProjectContext project)
-    {
-        XmlNode? node = project.CsProjXml.SelectSingleNode("/Project/PropertyGroup/OutputType");
-
-        return node is null || string.IsNullOrWhiteSpace(node.InnerText) ? "Library" : node.InnerText;
-    }
-
-    private static bool HasProperty(in ProjectContext project, string propertyName)
-    {
-        XmlNode? node = project.CsProjXml.SelectSingleNode("/Project/PropertyGroup/" + propertyName);
-
-        return node is not null && !string.IsNullOrWhiteSpace(node.InnerText);
-    }
-
-    private static bool IsDotNetTool(in ProjectContext project)
-    {
-        return IsTrue(project, "PackAsTool", defaultValue: false);
-    }
-
-    private static bool IsPackable(in ProjectContext project)
-    {
-        return IsTrue(project, "IsPackable", defaultValue: true);
-    }
-
-    private static bool IsPublishable(in ProjectContext project)
-    {
-        return IsTrue(project, "IsPublishable", defaultValue: true);
-    }
-
-    private static bool IsTestHarnessExecutable(in ProjectContext project)
-    {
-        return project.Name.EndsWith(value: ".TestHarness", comparisonType: StringComparison.OrdinalIgnoreCase)
-            && StringComparer.OrdinalIgnoreCase.Equals(GetOutputType(project), "Exe");
-    }
-
-    private static bool IsTestProject(in ProjectContext project)
-    {
-        return ReferencesPackage(project, "xunit", "xunit.v3", "NSubstitute", "FunFair.Test.Common");
-    }
-
-    private static bool IsExplicitlyNotTestProject(in ProjectContext project)
-    {
-        XmlNode? node = project.CsProjXml.SelectSingleNode("/Project/PropertyGroup/IsTestProject");
-
-        return node is not null && StringComparer.OrdinalIgnoreCase.Equals(node.InnerText, "false");
-    }
-
-    private static bool IsTrue(in ProjectContext project, string propertyName, bool defaultValue)
-    {
-        XmlNode? node = project.CsProjXml.SelectSingleNode("/Project/PropertyGroup/" + propertyName);
-
-        if (node is null || string.IsNullOrWhiteSpace(node.InnerText))
-        {
-            return defaultValue;
-        }
-
-        return StringComparer.OrdinalIgnoreCase.Equals(node.InnerText, "true");
-    }
-
-    private static bool ReferencesPackage(in ProjectContext project, params string[] packageNames)
-    {
-        XmlNodeList? nodes = project.CsProjXml.SelectNodes("/Project/ItemGroup/PackageReference");
-
-        if (nodes is null)
-        {
-            return false;
-        }
-
-        foreach (XmlNode node in nodes)
-        {
-            if (node is not XmlElement element)
-            {
-                continue;
-            }
-
-            string packageName = element.GetAttribute("Include");
-
-            foreach (string candidate in packageNames)
-            {
-                if (StringComparer.OrdinalIgnoreCase.Equals(candidate, packageName))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+            && entry.Message.Split(' ').Contains(value: propertyName, comparer: StringComparer.Ordinal);
     }
 }
