@@ -239,24 +239,28 @@ public sealed class GlobalJsonMustNotAllowPreReleaseTests : TestBase
         return path;
     }
 
-    private Task WriteGlobalJsonAsync(string tempDir, bool? allowPrerelease)
+    private ValueTask WriteGlobalJsonAsync(string tempDir, bool? allowPrerelease)
     {
         if (!allowPrerelease.HasValue)
         {
-            return File.WriteAllTextAsync(
-                path: Path.Combine(path1: tempDir, path2: "global.json"),
-                contents: "{\"sdk\":{\"version\":\"9.0.100\"}}",
-                cancellationToken: this.CancellationToken()
+            return new(
+                File.WriteAllTextAsync(
+                    path: Path.Combine(path1: tempDir, path2: "global.json"),
+                    contents: "{\"sdk\":{\"version\":\"9.0.100\"}}",
+                    cancellationToken: this.CancellationToken()
+                )
             );
         }
 
         string preReleaseValue = allowPrerelease.Value ? "true" : "false";
         string content = $"{{\"sdk\":{{\"version\":\"9.0.100\",\"allowPrerelease\":{preReleaseValue}}}}}";
 
-        return File.WriteAllTextAsync(
-            path: Path.Combine(path1: tempDir, path2: "global.json"),
-            contents: content,
-            cancellationToken: this.CancellationToken()
+        return new(
+            File.WriteAllTextAsync(
+                path: Path.Combine(path1: tempDir, path2: "global.json"),
+                contents: content,
+                cancellationToken: this.CancellationToken()
+            )
         );
     }
 }

@@ -237,7 +237,7 @@ public sealed class FeaturesPolicyTests : TestBase
         Assert.Equal(expected: expectedEventId, actual: entry.EventId.Id);
     }
 
-    private async Task<CapturingLogger<FeaturesPolicy>> CheckAsync(ProjectContext project)
+    private async ValueTask<CapturingLogger<FeaturesPolicy>> CheckAsync(ProjectContext project)
     {
         CapturingLogger<FeaturesPolicy> logger = new();
         FeaturesPolicy check = new(logger: logger);

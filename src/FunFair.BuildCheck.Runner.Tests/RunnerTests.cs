@@ -106,7 +106,7 @@ public sealed class RunnerTests : TestBase
         }
     }
 
-    private async Task<int> RunCheckAsync(
+    private ValueTask<int> RunCheckAsync(
         string solutionFileName,
         Action<IProjectClassifier>? configureProjectClassifier = null,
         Func<IServiceCollection, IServiceProvider>? buildServiceProvider = null
@@ -123,7 +123,7 @@ public sealed class RunnerTests : TestBase
         );
         CapturingLogger logger = new();
 
-        return await CheckRunner.CheckAsync(
+        return CheckRunner.CheckAsync(
             solutionFileName: solutionFileName,
             warningsAsErrors: false,
             frameworkSettings: frameworkSettings,
@@ -135,7 +135,7 @@ public sealed class RunnerTests : TestBase
         );
     }
 
-    private async Task<int> RunEmptySlnxCheckAsync(
+    private async ValueTask<int> RunEmptySlnxCheckAsync(
         Action<IProjectClassifier>? configureProjectClassifier = null,
         Func<IServiceCollection, IServiceProvider>? buildServiceProvider = null
     )
@@ -208,7 +208,7 @@ public sealed class RunnerTests : TestBase
 
             Environment.CurrentDirectory = tempDir;
 
-            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => this.RunCheckAsync(slnxFileName));
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => this.RunCheckAsync(slnxFileName).AsTask());
         }
         finally
         {
@@ -333,7 +333,7 @@ public sealed class RunnerTests : TestBase
         );
     }
 
-    private async Task<IRepositorySettings> CaptureRepositorySettingsAsync(
+    private async ValueTask<IRepositorySettings> CaptureRepositorySettingsAsync(
         IFrameworkSettings frameworkSettings,
         IProjectClassifier projectClassifier
     )
