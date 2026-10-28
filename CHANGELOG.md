@@ -14,6 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 ### Changed
 - SDK - Updated DotNet SDK to 10.0.403
+- Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
 ### Deprecated
 ### Removed
 ### Deployment Changes
