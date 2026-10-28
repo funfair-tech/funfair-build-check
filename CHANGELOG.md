@@ -16,6 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - SDK - Updated DotNet SDK to 10.0.403
 - Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
 - Tests - Private async test helpers return ValueTask instead of Task (#479)
+- IncludeAssets policy overrides and tests for Microsoft.Extensions.Http.Resilience and Microsoft.Extensions.Telemetry.Abstractions (duplicate LoggerMessage generator, #462)
 ### Deprecated
 ### Removed
 ### Deployment Changes
