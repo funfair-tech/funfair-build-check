@@ -168,7 +168,7 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
         );
     }
 
-    private async Task<CapturedLogEntry[]> RunCheckAsync(string packageReferenceXml)
+    private async ValueTask<CapturedLogEntry[]> RunCheckAsync(string packageReferenceXml)
     {
         XmlDocument doc = new();
         doc.LoadXml($"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>{packageReferenceXml}</ItemGroup></Project>");

@@ -279,16 +279,18 @@ public sealed class GlobalJsonIsLatestTests : TestBase
         return path;
     }
 
-    private Task WriteGlobalJsonAsync(string tempDir, string version, string? rollForward)
+    private ValueTask WriteGlobalJsonAsync(string tempDir, string version, string? rollForward)
     {
         string content = rollForward is null
             ? $"{{\"sdk\":{{\"version\":\"{version}\"}}}}"
             : $"{{\"sdk\":{{\"version\":\"{version}\",\"rollForward\":\"{rollForward}\"}}}}";
 
-        return File.WriteAllTextAsync(
-            path: Path.Combine(path1: tempDir, path2: "global.json"),
-            contents: content,
-            cancellationToken: this.CancellationToken()
+        return new(
+            File.WriteAllTextAsync(
+                path: Path.Combine(path1: tempDir, path2: "global.json"),
+                contents: content,
+                cancellationToken: this.CancellationToken()
+            )
         );
     }
 }

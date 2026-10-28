@@ -200,16 +200,18 @@ public sealed class GlobalJsonMustSpecifyCorrectRollForwardPolicyTests : TestBas
         return path;
     }
 
-    private Task WriteGlobalJsonAsync(string tempDir, string? rollForward)
+    private ValueTask WriteGlobalJsonAsync(string tempDir, string? rollForward)
     {
         string content = rollForward is null
             ? "{\"sdk\":{\"version\":\"9.0.100\"}}"
             : $"{{\"sdk\":{{\"version\":\"9.0.100\",\"rollForward\":\"{rollForward}\"}}}}";
 
-        return File.WriteAllTextAsync(
-            path: Path.Combine(path1: tempDir, path2: "global.json"),
-            contents: content,
-            cancellationToken: this.CancellationToken()
+        return new(
+            File.WriteAllTextAsync(
+                path: Path.Combine(path1: tempDir, path2: "global.json"),
+                contents: content,
+                cancellationToken: this.CancellationToken()
+            )
         );
     }
 }

@@ -26,7 +26,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: false);
+        return this.RunCheckAsync(project, expectError: false).AsTask();
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: true);
+        return this.RunCheckAsync(project, expectError: true).AsTask();
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: true);
+        return this.RunCheckAsync(project, expectError: true).AsTask();
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: false);
+        return this.RunCheckAsync(project, expectError: false).AsTask();
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: true);
+        return this.RunCheckAsync(project, expectError: true).AsTask();
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: true);
+        return this.RunCheckAsync(project, expectError: true).AsTask();
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: true);
+        return this.RunCheckAsync(project, expectError: true).AsTask();
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: false);
+        return this.RunCheckAsync(project, expectError: false).AsTask();
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: false);
+        return this.RunCheckAsync(project, expectError: false).AsTask();
     }
 
     [Fact]
@@ -199,10 +199,10 @@ public sealed class DotNetToolsMustNotDisableRidSpecificPackagesPolicyTests : Te
             """
         );
 
-        return this.RunCheckAsync(project, expectError: false);
+        return this.RunCheckAsync(project, expectError: false).AsTask();
     }
 
-    private async Task RunCheckAsync(ProjectContext project, bool expectError)
+    private async ValueTask RunCheckAsync(ProjectContext project, bool expectError)
     {
         CapturingLogger<DotNetToolsMustNotDisableRidSpecificPackagesPolicy> logger = new();
         DotNetToolsMustNotDisableRidSpecificPackagesPolicy check = new(logger: logger);
