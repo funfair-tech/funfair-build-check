@@ -18,6 +18,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Tests - Private async test helpers return ValueTask instead of Task (#479)
 - IncludeAssets policy overrides and tests for Microsoft.Extensions.Http.Resilience and Microsoft.Extensions.Telemetry.Abstractions (duplicate LoggerMessage generator, #462)
 - Dependencies - Updated Meziantou.Analyzer to 3.0.317
+- Dependencies - Updated Nullable.Extended.Analyzer to 1.19.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
