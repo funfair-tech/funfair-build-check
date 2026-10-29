@@ -68,6 +68,12 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime;analyzers;build;buildTransitive\" />"
     )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Http.Resilience\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Telemetry.Abstractions\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime;analyzers;buildTransitive\" />"
+    )]
     // Override comparison is an order-independent, case-insensitive set match.
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"buildTransitive;Build;analyzers;runtime;compile\" />"
@@ -157,6 +163,21 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // "analyzers;build;buildTransitive" to keep its configuration binding source generator wired in.
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for Microsoft.Extensions.Http.Resilience; it also needs
+    // "buildTransitive" to keep the transitively referenced Microsoft.Extensions.Telemetry.Abstractions
+    // targets wired in, which remove the stock LoggerMessage generator and so avoid CS0757 duplicates.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Http.Resilience\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // "compile;runtime" is the wrong value for Microsoft.Extensions.Telemetry.Abstractions; it also needs
+    // "buildTransitive" for the targets that remove the stock LoggerMessage generator (avoiding CS0757)
+    // and "analyzers" for the replacement logging generator the package ships.
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Telemetry.Abstractions\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"Microsoft.Extensions.Telemetry.Abstractions\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
     )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
