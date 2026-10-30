@@ -17,12 +17,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
 - Tests - Private async test helpers return ValueTask instead of Task (#479)
 - IncludeAssets policy overrides and tests for Microsoft.Extensions.Http.Resilience and Microsoft.Extensions.Telemetry.Abstractions (duplicate LoggerMessage generator, #462)
-- Dependencies - Updated Meziantou.Analyzer to 3.0.317
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.19.0
 - Dependencies - Updated FunFair.Test to 6.4.7.2960
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.4.7.2960
 - Dependencies - Updated Microsoft.Extensions to 10.0.14
 - Dependencies - Updated Credfeto.Enumeration to 1.2.156.2472
+- Dependencies - Updated Meziantou.Analyzer to 3.0.318
 ### Deprecated
 ### Removed
 ### Deployment Changes
