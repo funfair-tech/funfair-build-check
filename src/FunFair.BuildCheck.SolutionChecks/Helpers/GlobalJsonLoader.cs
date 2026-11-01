@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.SolutionChecks.Models;
@@ -10,6 +12,15 @@ namespace FunFair.BuildCheck.SolutionChecks.Helpers;
 
 public sealed class GlobalJsonLoader : IGlobalJsonLoader
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        TypeInfoResolver = MustBeSerializable.Default,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        IncludeFields = false,
+        WriteIndented = false,
+    };
+
     private readonly Dictionary<string, GlobalJsonLoadResult> _cache = new(StringComparer.Ordinal);
 
     public async ValueTask<GlobalJsonLoadResult> LoadAsync(string solutionFileName, CancellationToken cancellationToken)
@@ -34,6 +45,11 @@ public sealed class GlobalJsonLoader : IGlobalJsonLoader
         this._cache.Clear();
     }
 
+    [SuppressMessage(
+        category: "Trimming",
+        checkId: "IL2026:RequiresUnreferencedCode",
+        Justification = "Options use the source generated MustBeSerializable context"
+    )]
     private static async ValueTask<GlobalJsonLoadResult> LoadCoreAsync(
         string solutionFileName,
         CancellationToken cancellationToken
@@ -48,9 +64,9 @@ public sealed class GlobalJsonLoader : IGlobalJsonLoader
         {
             string content = await File.ReadAllTextAsync(path: file, cancellationToken: cancellationToken);
 
-            GlobalJsonPacket? packet = JsonSerializer.Deserialize(
+            GlobalJsonPacket? packet = JsonSerializer.Deserialize<GlobalJsonPacket>(
                 json: content,
-                jsonTypeInfo: MustBeSerializable.Default.GlobalJsonPacket
+                options: JsonOptions
             );
 
             GlobalJsonInfo info = new(
