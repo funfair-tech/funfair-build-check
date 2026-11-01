@@ -27,6 +27,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.322
 - Dependencies - Updated xunit.analyzers to 2.3.0
 - Dependencies - Updated xunit.v3 to 4.0.3
+- Moved to .NET 11 (rc.3 SDK) and enabled runtime-async
 ### Deprecated
 ### Removed
 ### Deployment Changes
