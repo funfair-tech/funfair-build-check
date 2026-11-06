@@ -26,7 +26,7 @@ public sealed class HasConsistentNuGetPackages : IProjectCheck
         this._checkConfiguration = checkConfiguration;
         this._logger = logger;
 
-        this._packages = new(StringComparer.OrdinalIgnoreCase);
+        this._packages = [with(StringComparer.OrdinalIgnoreCase)];
     }
 
     public ValueTask CheckAsync(ProjectContext project, CancellationToken cancellationToken)

@@ -22,7 +22,7 @@ public sealed class ReferencesNugetPackageOnlyOnce : IProjectCheck
 
     public ValueTask CheckAsync(ProjectContext project, CancellationToken cancellationToken)
     {
-        HashSet<string> packageReferences = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> packageReferences = [with(StringComparer.OrdinalIgnoreCase)];
 
         foreach (PackageReference package in project.ReferencedPackageElements(this._logger))
         {

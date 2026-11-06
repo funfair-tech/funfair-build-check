@@ -23,8 +23,8 @@ public sealed class NoDuplicateProjectSettings : IProjectCheck
     {
         XmlNodeList? properttyGroups = project.CsProjXml.SelectNodes("/Project/PropertyGroup");
 
-        Dictionary<string, NodeTracking> tracking = new(StringComparer.Ordinal);
-        Dictionary<string, HashSet<string>> caseInsensitiveNames = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, NodeTracking> tracking = [with(StringComparer.Ordinal)];
+        Dictionary<string, HashSet<string>> caseInsensitiveNames = [with(StringComparer.OrdinalIgnoreCase)];
 
         if (properttyGroups is not null)
         {
@@ -102,7 +102,7 @@ public sealed class NoDuplicateProjectSettings : IProjectCheck
         }
         else
         {
-            HashSet<string> newItem = new(StringComparer.Ordinal) { node.Name };
+            HashSet<string> newItem = [with(StringComparer.Ordinal), node.Name];
 
             caseInsensitiveNames.Add(key: node.Name, value: newItem);
         }
