@@ -21,7 +21,7 @@ public sealed class GlobalJsonLoader : IGlobalJsonLoader
         WriteIndented = false,
     };
 
-    private readonly Dictionary<string, GlobalJsonLoadResult> _cache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, GlobalJsonLoadResult> _cache = [with(StringComparer.Ordinal)];
 
     public async ValueTask<GlobalJsonLoadResult> LoadAsync(string solutionFileName, CancellationToken cancellationToken)
     {
