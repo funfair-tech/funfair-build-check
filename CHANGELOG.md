@@ -25,6 +25,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.25.2636
 - SDK - Updated DotNet SDK to 11.0.100-rc.3.26522.148
 - Dependencies - Updated Meziantou.Analyzer to 3.0.322
+- Dependencies - Updated xunit.analyzers to 2.3.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
