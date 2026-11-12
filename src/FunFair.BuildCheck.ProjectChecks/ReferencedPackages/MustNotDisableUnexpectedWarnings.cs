@@ -22,43 +22,93 @@ public sealed class MustNotDisableUnexpectedWarnings : IProjectCheck
     private static readonly IReadOnlyList<string> AllowedTestProjectWarnings = [];
 
     private readonly ILogger<MustNotDisableUnexpectedWarnings> _logger;
+    private readonly IProjectXmlLoader _projectXmlLoader;
 
-    public MustNotDisableUnexpectedWarnings(ILogger<MustNotDisableUnexpectedWarnings> logger)
+    public MustNotDisableUnexpectedWarnings(
+        IProjectXmlLoader projectXmlLoader,
+        ILogger<MustNotDisableUnexpectedWarnings> logger
+    )
     {
+        this._projectXmlLoader = projectXmlLoader;
         this._logger = logger;
     }
 
-    public ValueTask CheckAsync(ProjectContext project, CancellationToken cancellationToken)
+    public async ValueTask CheckAsync(ProjectContext project, CancellationToken cancellationToken)
     {
         bool isTestProject = project.IsTestProject(logger: this._logger);
 
         IReadOnlyList<string> allowedWarnings = isTestProject ? AllowedTestProjectWarnings : AllowedWarnings;
 
+        this.CheckFile(
+            projectName: project.Name,
+            fileName: project.Name + ".csproj",
+            xml: project.CsProjXml,
+            allowedWarnings: allowedWarnings,
+            isImported: false
+        );
+
+        IReadOnlyList<ImportedProjectFile> importedFiles = await ImportedProjectFiles.LoadAsync(
+            project: project,
+            projectXmlLoader: this._projectXmlLoader,
+            cancellationToken: cancellationToken
+        );
+
+        foreach (ImportedProjectFile importedFile in importedFiles)
+        {
+            this.CheckFile(
+                projectName: project.Name,
+                fileName: importedFile.Path,
+                xml: importedFile.Xml,
+                allowedWarnings: allowedWarnings,
+                isImported: true
+            );
+        }
+    }
+
+    private void CheckFile(
+        string projectName,
+        string fileName,
+        XmlDocument xml,
+        IReadOnlyList<string> allowedWarnings,
+        bool isImported
+    )
+    {
         const string nodePresence = "NoWarn";
-        XmlNodeList? nodes = project.CsProjXml.SelectNodes("/Project/PropertyGroup[not(@Condition)]/" + nodePresence);
+        XmlNodeList? nodes = xml.SelectNodes("/Project/PropertyGroup[not(@Condition)]/" + nodePresence);
 
         if (nodes is not null)
         {
-            this.CheckGlobalConfiguration(projectName: project.Name, nodes: nodes, allowedWarnings: allowedWarnings);
+            this.CheckGlobalConfiguration(
+                projectName: projectName,
+                fileName: fileName,
+                nodes: nodes,
+                allowedWarnings: allowedWarnings
+            );
         }
 
-        XmlNodeList? configurationGroups = project.CsProjXml.SelectNodes(xpath: "/Project/PropertyGroup[@Condition]");
+        XmlNodeList? configurationGroups = xml.SelectNodes(xpath: "/Project/PropertyGroup[@Condition]");
 
         if (configurationGroups is not null)
         {
             this.CheckConfigurationGroup(
-                projectName: project.Name,
+                projectName: projectName,
+                fileName: fileName,
                 configurationGroups: configurationGroups,
                 nodePresence: nodePresence,
                 allowedWarnings: allowedWarnings
             );
         }
 
-        return ValueTask.CompletedTask;
+        // In the project file itself WarningsNotAsErrors is already covered by the property checks.
+        if (isImported && xml.SelectSingleNode("/Project/PropertyGroup/WarningsNotAsErrors") is not null)
+        {
+            this._logger.ImportedFileDefinesWarningsNotAsErrors(projectName: projectName, fileName: fileName);
+        }
     }
 
     private void CheckConfigurationGroup(
         string projectName,
+        string fileName,
         XmlNodeList configurationGroups,
         string nodePresence,
         IReadOnlyList<string> allowedWarnings
@@ -93,6 +143,7 @@ public sealed class MustNotDisableUnexpectedWarnings : IProjectCheck
             {
                 this._logger.ConfigurationHidesWarning(
                     projectName: projectName,
+                    fileName: fileName,
                     configuration: configuration,
                     warning: warning
                 );
@@ -105,7 +156,12 @@ public sealed class MustNotDisableUnexpectedWarnings : IProjectCheck
         return StringComparer.Ordinal.Equals(x: warning, y: "$(NoWarn)");
     }
 
-    private void CheckGlobalConfiguration(string projectName, XmlNodeList nodes, IReadOnlyList<string> allowedWarnings)
+    private void CheckGlobalConfiguration(
+        string projectName,
+        string fileName,
+        XmlNodeList nodes,
+        IReadOnlyList<string> allowedWarnings
+    )
     {
         foreach (XmlElement item in nodes.OfType<XmlElement>().Where(ElementConfiguration.HasNoParentCondition))
         {
@@ -124,7 +180,11 @@ public sealed class MustNotDisableUnexpectedWarnings : IProjectCheck
                 )
             )
             {
-                this._logger.GlobalConfigurationHidesWarning(projectName: projectName, warning: warning);
+                this._logger.GlobalConfigurationHidesWarning(
+                    projectName: projectName,
+                    fileName: fileName,
+                    warning: warning
+                );
             }
         }
     }
