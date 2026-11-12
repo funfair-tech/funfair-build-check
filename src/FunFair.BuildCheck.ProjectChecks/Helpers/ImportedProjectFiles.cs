@@ -19,6 +19,8 @@ internal static class ImportedProjectFiles
         "Directory.Build.targets",
     ];
 
+    private static readonly IReadOnlyList<string> BuildOutputFolders = ["obj", "bin"];
+
     public static async ValueTask<IReadOnlyList<ImportedProjectFile>> LoadAsync(
         ProjectContext project,
         IProjectXmlLoader projectXmlLoader,
@@ -97,6 +99,15 @@ internal static class ImportedProjectFiles
         }
 
         return null;
+    }
+
+    public static bool IsInBuildOutputFolder(string folder, string file)
+    {
+        return Path.GetRelativePath(relativeTo: folder, path: file)
+            .Replace(oldChar: '\\', newChar: '/')
+            .Split(separator: '/')
+            .SkipLast(1)
+            .Any(segment => BuildOutputFolders.Contains(value: segment, comparer: StringComparer.OrdinalIgnoreCase));
     }
 
     public static bool IsWithin(string folder, string path)

@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using FunFair.BuildCheck.Interfaces;
+using FunFair.BuildCheck.Runner.Services;
 using Xunit;
 
 namespace FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
@@ -53,17 +53,6 @@ internal sealed class TempRepository : IDisposable
 
     public static IProjectXmlLoader Loader()
     {
-        return new FileProjectXmlLoader();
-    }
-
-    private sealed class FileProjectXmlLoader : IProjectXmlLoader
-    {
-        public async ValueTask<XmlDocument> LoadAsync(string path, CancellationToken cancellationToken)
-        {
-            XmlDocument doc = new();
-            doc.LoadXml(await File.ReadAllTextAsync(path: path, cancellationToken: cancellationToken));
-
-            return doc;
-        }
+        return new ProjectXmlLoader();
     }
 }

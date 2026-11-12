@@ -16,8 +16,6 @@ public sealed partial class MustNotDowngradeGlobalConfig : IProjectCheck
 {
     private const string GlobalConfigExtension = ".globalconfig";
 
-    private static readonly IReadOnlyList<string> ExcludedFolders = ["obj", "bin"];
-
     private readonly ILogger<MustNotDowngradeGlobalConfig> _logger;
     private readonly HashSet<string> _checked = [with(StringComparer.Ordinal)];
     private readonly Lock _lock = new();
@@ -120,24 +118,13 @@ public sealed partial class MustNotDowngradeGlobalConfig : IProjectCheck
                     searchPattern: "*" + GlobalConfigExtension,
                     searchOption: SearchOption.AllDirectories
                 )
-                .Where(file => !IsExcluded(folder: projectFolder, file: file))
+                .Where(file => !ImportedProjectFiles.IsInBuildOutputFolder(folder: projectFolder, file: file))
         )
         {
             files.Add(file);
         }
 
         return files.Order(StringComparer.Ordinal);
-    }
-
-    private static bool IsExcluded(string folder, string file)
-    {
-        string[] segments = Path.GetRelativePath(relativeTo: folder, path: file)
-            .Replace(oldChar: '\\', newChar: '/')
-            .Split(separator: '/');
-
-        return segments
-            .SkipLast(1)
-            .Any(segment => ExcludedFolders.Contains(value: segment, comparer: StringComparer.OrdinalIgnoreCase));
     }
 
     [GeneratedRegex(

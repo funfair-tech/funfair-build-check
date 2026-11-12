@@ -64,10 +64,7 @@ public static class TrivialProjectChecksRegistration
         IReadOnlyList<SimplePropertyCheck> staticCodeAnalysisChecks = GetStaticCodeAnalysisSimpleChecks();
         services.AddSimplePropertyChecks(staticCodeAnalysisChecks);
 
-        foreach (string propertyName in MustNotDefineStaticCodeAnalysisProperties)
-        {
-            services.AddMustNotDefinePropertyCheck(propertyName);
-        }
+        services.AddMustNotDefinePropertyChecks(MustNotDefineStaticCodeAnalysisProperties);
 
         // The same properties must not be overridden by Directory.Build.* or other imported files.
         foreach (

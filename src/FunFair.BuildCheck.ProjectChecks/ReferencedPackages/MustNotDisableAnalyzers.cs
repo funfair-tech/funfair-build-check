@@ -120,35 +120,49 @@ public sealed class MustNotDisableAnalyzers : IProjectCheck
 
     private void CheckAnalysisDowngrades(string projectName, string fileName, XmlDocument xml)
     {
-        foreach (XmlElement element in Elements(xml: xml, xpath: "/Project/PropertyGroup/AnalysisMode"))
+        this.CheckAnalysisDowngrade(
+            projectName: projectName,
+            fileName: fileName,
+            xml: xml,
+            propertyName: "AnalysisMode",
+            isDowngraded: IsDowngradedAnalysisMode
+        );
+        this.CheckAnalysisDowngrade(
+            projectName: projectName,
+            fileName: fileName,
+            xml: xml,
+            propertyName: "AnalysisLevel",
+            isDowngraded: IsDowngradedAnalysisLevel
+        );
+    }
+
+    private void CheckAnalysisDowngrade(
+        string projectName,
+        string fileName,
+        XmlDocument xml,
+        string propertyName,
+        Func<string, bool> isDowngraded
+    )
+    {
+        foreach (XmlElement element in Elements(xml: xml, xpath: "/Project/PropertyGroup/" + propertyName))
         {
             string value = element.InnerText.Trim();
 
-            if (DowngradedAnalysisModes.Contains(value: value, comparer: StringComparer.OrdinalIgnoreCase))
+            if (isDowngraded(value))
             {
                 this._logger.AnalysisSettingDowngraded(
                     projectName: projectName,
                     fileName: fileName,
-                    propertyName: "AnalysisMode",
+                    propertyName: propertyName,
                     value: value
                 );
             }
         }
+    }
 
-        foreach (XmlElement element in Elements(xml: xml, xpath: "/Project/PropertyGroup/AnalysisLevel"))
-        {
-            string value = element.InnerText.Trim();
-
-            if (IsDowngradedAnalysisLevel(value))
-            {
-                this._logger.AnalysisSettingDowngraded(
-                    projectName: projectName,
-                    fileName: fileName,
-                    propertyName: "AnalysisLevel",
-                    value: value
-                );
-            }
-        }
+    private static bool IsDowngradedAnalysisMode(string value)
+    {
+        return DowngradedAnalysisModes.Contains(value: value, comparer: StringComparer.OrdinalIgnoreCase);
     }
 
     private static bool IsDowngradedAnalysisLevel(string value)
