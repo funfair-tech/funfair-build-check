@@ -1457,6 +1457,8 @@ public sealed class CanCheckOverrideTests : TestBase
                 new ServiceCollection()
                     .AddSingleton<ILogger<SimplePropertyProjectCheckBase>>(logger)
                     .AddSingleton<ILogger<MustNotDefinePropertyProjectCheckBase>>(logger)
+                    .AddSingleton<ILogger<ImportedFilePropertyProjectCheck>>(logger)
+                    .AddSingleton(GetSubstitute<IProjectXmlLoader>())
             )
             .BuildServiceProvider();
 

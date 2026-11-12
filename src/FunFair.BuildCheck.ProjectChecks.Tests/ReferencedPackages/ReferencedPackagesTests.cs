@@ -132,7 +132,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -149,7 +152,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -166,7 +172,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -184,7 +193,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -201,7 +213,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -219,7 +234,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -236,7 +254,10 @@ public sealed class ReferencedPackagesTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustNotDisableUnexpectedWarnings> logger = new();
-        MustNotDisableUnexpectedWarnings check = new(logger: logger);
+        MustNotDisableUnexpectedWarnings check = new(
+            projectXmlLoader: GetSubstitute<IProjectXmlLoader>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 

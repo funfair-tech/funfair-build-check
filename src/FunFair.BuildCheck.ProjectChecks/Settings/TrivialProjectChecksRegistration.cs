@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using FunFair.BuildCheck.Interfaces;
 using FunFair.BuildCheck.ProjectChecks.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,15 @@ public static class TrivialProjectChecksRegistration
         "CodeAnalysisRuleSet",
         "IncludeOpenAPIAnalyzers",
         "WarningsNotAsErrors",
+    ];
+
+    private static readonly IReadOnlyList<string> CheckedInImportedFiles =
+    [
+        "AnalysisLevel",
+        "AnalysisMode",
+        "CodeAnalysisTreatWarningsAsErrors",
+        "EnableNETAnalyzers",
+        "EnforceCodeStyleInBuild",
     ];
 
     public static IServiceCollection RegisterGeneralTrivialProjectChecks(
@@ -51,12 +61,34 @@ public static class TrivialProjectChecksRegistration
 
     public static IServiceCollection RegisterStaticCodeAnalysisTrivialProjectChecks(this IServiceCollection services)
     {
-        services.AddSimplePropertyChecks(GetStaticCodeAnalysisSimpleChecks());
+        IReadOnlyList<SimplePropertyCheck> staticCodeAnalysisChecks = GetStaticCodeAnalysisSimpleChecks();
+        services.AddSimplePropertyChecks(staticCodeAnalysisChecks);
 
         foreach (string propertyName in MustNotDefineStaticCodeAnalysisProperties)
         {
             services.AddMustNotDefinePropertyCheck(propertyName);
         }
+
+        // The same properties must not be overridden by Directory.Build.* or other imported files.
+        foreach (
+            SimplePropertyCheck check in staticCodeAnalysisChecks.Where(check =>
+                CheckedInImportedFiles.Contains(value: check.PropertyName, comparer: StringComparer.Ordinal)
+            )
+        )
+        {
+            services.AddImportedFilePropertyCheck(
+                propertyName: check.PropertyName,
+                requiredValue: check.RequiredValue,
+                canCheck: check.CanCheck
+            );
+        }
+
+        services.AddImportedFilePropertyCheck(
+            propertyName: "TreatWarningsAsErrors",
+            requiredValue: "true",
+            canCheck: null
+        );
+        services.AddImportedFilePropertyCheck(propertyName: "CodeAnalysisRuleSet", requiredValue: null, canCheck: null);
 
         return services;
     }
@@ -303,6 +335,24 @@ public static class TrivialProjectChecksRegistration
                 logger: logger
             );
         });
+    }
+
+    private static void AddImportedFilePropertyCheck(
+        this IServiceCollection services,
+        string propertyName,
+        string? requiredValue,
+        Func<ProjectContext, bool>? canCheck
+    )
+    {
+        Console.WriteLine($"* Project Check: {propertyName} (imported files)");
+
+        services.AddSingleton<IProjectCheck>(sp => new ImportedFilePropertyProjectCheck(
+            propertyName: propertyName,
+            requiredValue: requiredValue,
+            canCheck: canCheck,
+            projectXmlLoader: sp.GetRequiredService<IProjectXmlLoader>(),
+            logger: sp.GetRequiredService<ILogger<ImportedFilePropertyProjectCheck>>()
+        ));
     }
 
     private static void AddMustNotDefinePropertyChecks(
