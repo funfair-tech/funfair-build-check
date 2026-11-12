@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Build check - detect warning/analyser suppressions outside the .csproj (Directory.Build files, imports, .globalconfig, assembly/module SuppressMessage) (#486)
 ### Fixed
 ### Changed
 - Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
