@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 - Build check - MustNotDisableUnexpectedWarnings now also checks Directory.Build.props/targets and imported files, and flags WarningsNotAsErrors; new checks MustNotDisableAnalyzers, MustNotSuppressInSource (assembly/module SuppressMessage, GlobalSuppressions.cs) and MustNotDowngradeGlobalConfig (.globalconfig severity downgrades); TreatWarningsAsErrors and analysis properties are now also verified in imported files (#486)
 - Check refusing explicit Microsoft.DotNet.ILCompiler package references (#492)
+- Added a --self-test switch (and --help) to prove the tool can start - #496
 ### Fixed
 ### Changed
 - Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
