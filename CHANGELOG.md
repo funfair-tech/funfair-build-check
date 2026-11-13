@@ -31,6 +31,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Meziantou.Analyzer to 3.0.339
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.36.0.15337
 - Dependencies - Updated Microsoft.Extensions to 11.0.0
+- Dependencies - Updated Microsoft.NET.Test.Sdk to 18.12.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
