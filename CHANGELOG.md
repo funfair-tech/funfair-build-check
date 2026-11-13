@@ -25,11 +25,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.142.1766
 - Dependencies - Updated Credfeto.Enumeration to 1.2.158.2511
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.25.2636
-- Dependencies - Updated Meziantou.Analyzer to 3.0.322
 - Dependencies - Updated xunit.analyzers to 2.3.0
 - Dependencies - Updated xunit.v3 to 4.0.3
 - Dependencies - Updated Microsoft.Extensions to 10.0.15
 - SDK - Updated DotNet SDK to 11.0.100
+- Dependencies - Updated Meziantou.Analyzer to 3.0.339
 ### Deprecated
 ### Removed
 ### Deployment Changes
