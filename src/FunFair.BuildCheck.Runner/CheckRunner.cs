@@ -57,6 +57,53 @@ public static class CheckRunner
         return (int)logging.Errors;
     }
 
+    public static SelfTestResult SelfTest(
+        IFrameworkSettings frameworkSettings,
+        IProjectClassifier projectClassifier,
+        Func<IServiceCollection, IServiceProvider> buildServiceProvider,
+        ILogger logger
+    )
+    {
+        try
+        {
+            IServiceProvider services = Setup(
+                warningsAsErrors: false,
+                projects: [],
+                frameworkSettings: frameworkSettings,
+                projectClassifier: projectClassifier,
+                checkConfiguration: new CheckConfiguration(PreReleaseBuild: false, AllowPackageVersionMismatch: false),
+                buildServiceProvider: buildServiceProvider,
+                logger: logger
+            );
+
+            ResolveAllServices(services);
+
+            return new(Succeeded: true, Message: "Self-test passed.");
+        }
+        catch (Exception exception)
+        {
+            return new(Succeeded: false, Message: $"Self-test failed: {ToSingleLine(exception.Message)}");
+        }
+    }
+
+    private static void ResolveAllServices(IServiceProvider services)
+    {
+        _ = services.GetRequiredService<ITrackingLogger>();
+        _ = services.GetRequiredService<IProjectXmlLoader>();
+        _ = services.GetRequiredService<IRepositorySettings>();
+        _ = services.GetRequiredService<ICheckConfiguration>();
+        _ = RegisteredSolutionChecks(services);
+        _ = RegisteredProjectChecks(services);
+    }
+
+    private static string ToSingleLine(string message)
+    {
+        return string.Join(
+            separator: ' ',
+            message.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        );
+    }
+
     private static async ValueTask PerformChecksAsync(
         IServiceProvider services,
         string solutionFileName,

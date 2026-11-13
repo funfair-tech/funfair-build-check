@@ -2,6 +2,18 @@
 
 Build checking tool
 
+## Usage
+
+```shell
+buildcheck -Solution D:\Source\Solution.slnx [-WarningAsErrors true|false] [-PreReleaseBuild true|false]
+```
+
+* `-Solution` - path to the `.sln` or `.slnx` file to check.
+* `--self-test` - proves the tool can start: loads its runtime dependencies and builds its service provider
+  without reading any repository files or using the network. Exits 0 on success, or 1 with a one-line reason
+  on stderr. `-Solution` is not needed.
+* `--help` or `-h` - prints the usage and exits 0.
+
 ## Checks
 
 * All projects referenced in the solution exist on disk
