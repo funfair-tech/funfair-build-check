@@ -25,6 +25,29 @@ internal static class Program
         Console.WriteLine(
             $"{typeof(Program).Namespace} -Solution D:\\Source\\Solution.slnx [-WarningAsErrors true|false] [-PreReleaseBuild true|false]"
         );
+        Console.WriteLine($"{typeof(Program).Namespace} --self-test");
+        Console.WriteLine($"{typeof(Program).Namespace} --help|-h");
+    }
+
+    private static int SelfTest()
+    {
+        SelfTestResult result = CheckRunner.SelfTest(
+            frameworkSettings: new FrameworkSettings(),
+            projectClassifier: new ProjectClassifier(),
+            buildServiceProvider: services => services.BuildServiceProvider(),
+            logger: new DiagnosticLogger(warningsAsErrors: false)
+        );
+
+        if (result.Succeeded)
+        {
+            Console.WriteLine(result.Message);
+
+            return SUCCESS;
+        }
+
+        Console.Error.WriteLine(result.Message);
+
+        return ERROR;
     }
 
     public static async Task<int> Main(string[] args)
@@ -33,52 +56,19 @@ internal static class Program
         {
             Console.WriteLine($"{VersionInformation.Product} {VersionInformation.Version}");
 
-            IConfigurationRoot configuration = GetCommandLineConfiguration(args);
-
-            if (
-                !GetConfiguration(
-                    configuration: configuration,
-                    out string solutionFileName,
-                    out bool warningsAsErrors,
-                    out bool preReleaseBuild
-                )
-            )
+            if (CommandLineSwitches.IsHelp(args))
             {
                 Usage();
 
-                return ERROR;
+                return SUCCESS;
             }
 
-            string? baseFolder = Path.GetDirectoryName(solutionFileName);
-
-            if (string.IsNullOrWhiteSpace(baseFolder))
+            if (CommandLineSwitches.IsSelfTest(args))
             {
-                Console.WriteLine(value: "Missing Solution file.");
-
-                Usage();
-
-                return ERROR;
+                return SelfTest();
             }
 
-            IDiagnosticLogger logger = new DiagnosticLogger(warningsAsErrors: warningsAsErrors);
-            IFrameworkSettings frameworkSettings = new FrameworkSettings();
-            IProjectClassifier projectClassifier = new ProjectClassifier();
-
-            int errors = await CheckRunner.CheckAsync(
-                solutionFileName: solutionFileName,
-                warningsAsErrors: warningsAsErrors,
-                frameworkSettings: frameworkSettings,
-                projectClassifier: projectClassifier,
-                checkConfiguration: new CheckConfiguration(
-                    PreReleaseBuild: preReleaseBuild,
-                    AllowPackageVersionMismatch: false
-                ),
-                buildServiceProvider: services => services.BuildServiceProvider(),
-                logger: logger,
-                cancellationToken: CancellationToken.None
-            );
-
-            return ReportStatus(errors: errors, solutionFileName: solutionFileName);
+            return await RunChecksAsync(args);
         }
         catch (Exception exception)
         {
@@ -86,6 +76,56 @@ internal static class Program
 
             return ERROR;
         }
+    }
+
+    private static async ValueTask<int> RunChecksAsync(string[] args)
+    {
+        IConfigurationRoot configuration = GetCommandLineConfiguration(args);
+
+        if (
+            !GetConfiguration(
+                configuration: configuration,
+                out string solutionFileName,
+                out bool warningsAsErrors,
+                out bool preReleaseBuild
+            )
+        )
+        {
+            Usage();
+
+            return ERROR;
+        }
+
+        string? baseFolder = Path.GetDirectoryName(solutionFileName);
+
+        if (string.IsNullOrWhiteSpace(baseFolder))
+        {
+            Console.WriteLine(value: "Missing Solution file.");
+
+            Usage();
+
+            return ERROR;
+        }
+
+        IDiagnosticLogger logger = new DiagnosticLogger(warningsAsErrors: warningsAsErrors);
+        IFrameworkSettings frameworkSettings = new FrameworkSettings();
+        IProjectClassifier projectClassifier = new ProjectClassifier();
+
+        int errors = await CheckRunner.CheckAsync(
+            solutionFileName: solutionFileName,
+            warningsAsErrors: warningsAsErrors,
+            frameworkSettings: frameworkSettings,
+            projectClassifier: projectClassifier,
+            checkConfiguration: new CheckConfiguration(
+                PreReleaseBuild: preReleaseBuild,
+                AllowPackageVersionMismatch: false
+            ),
+            buildServiceProvider: services => services.BuildServiceProvider(),
+            logger: logger,
+            cancellationToken: CancellationToken.None
+        );
+
+        return ReportStatus(errors: errors, solutionFileName: solutionFileName);
     }
 
     private static int ReportStatus(int errors, string solutionFileName)
