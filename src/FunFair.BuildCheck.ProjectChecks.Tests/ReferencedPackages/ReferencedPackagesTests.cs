@@ -417,6 +417,44 @@ public sealed class ReferencedPackagesTests : TestBase
     }
 
     // ──────────────────────────────────────────────────────────────
+    // MustNotReferenceMicrosoftDotNetILCompiler
+    // ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task WhenMustNotReferenceMicrosoftDotNetILCompilerPublishAotProjectHasNoSuchPackageNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><PublishAot>true</PublishAot></PropertyGroup><ItemGroup><PackageReference Include=\"SomePackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustNotReferenceMicrosoftDotNetILCompiler> logger = new();
+        MustNotReferenceMicrosoftDotNetILCompiler check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenMustNotReferenceMicrosoftDotNetILCompilerProjectHasPackageErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><PublishAot>true</PublishAot></PropertyGroup><ItemGroup><PackageReference Include=\"Microsoft.DotNet.ILCompiler\" Version=\"10.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustNotReferenceMicrosoftDotNetILCompiler> logger = new();
+        MustNotReferenceMicrosoftDotNetILCompiler check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    // ──────────────────────────────────────────────────────────────
     // MustNotUseReferenceCoverlet
     // ──────────────────────────────────────────────────────────────
 
