@@ -95,6 +95,7 @@ internal static class Setup
             .AddProjectCheck<DoesNotReferenceByDll>()
             .AddProjectCheck<HasConsistentNuGetPackages>()
             .AddProjectCheck<LibrariesShouldNotDependOnExecutables>()
+            .AddProjectCheck<MustNotReferenceMicrosoftDotNetILCompiler>()
             .AddProjectCheck<MustNotReferenceObsoleteAspNetPackages>()
             .AddProjectCheck<MustNotUseAssemblyAttributeItems>()
             .AddProjectCheck<MustNotUseInternalsVisibleTo>()
