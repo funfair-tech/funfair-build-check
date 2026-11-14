@@ -1,4 +1,4 @@
-﻿namespace FunFair.BuildCheck.Interfaces;
+namespace FunFair.BuildCheck.Interfaces;
 
 public interface IRepositorySettings : IFrameworkSettings
 {

@@ -1,4 +1,4 @@
-﻿using FunFair.BuildCheck.Runner.Services;
+using FunFair.BuildCheck.Runner.Services;
 using FunFair.Test.Common;
 using Xunit;
 
