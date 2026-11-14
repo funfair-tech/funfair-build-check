@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using FunFair.BuildCheck.Runner.Services;
 using FunFair.BuildCheck.Runner.Tests.Helpers;
 using FunFair.Test.Common;
