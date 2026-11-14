@@ -33,6 +33,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.12.0
 - Dependencies - Updated NuGet to 8.0.0
 - Dependencies - Updated Meziantou.Analyzer to 3.0.340
+- Dependencies - Updated Philips.CodeAnalysis.MaintainabilityAnalyzers to 2.2.0
 ### Deprecated
 ### Removed
 ### Deployment Changes
