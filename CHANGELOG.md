@@ -10,6 +10,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 
 ## [Unreleased]
 ### Security
+- IncludeAssets policy: SkiaSharp.NativeAssets.* and HarfBuzzSharp.NativeAssets.* packages now expect compile;runtime;native (#502)
 ### Added
 - Build check - MustNotDisableUnexpectedWarnings now also checks Directory.Build.props/targets and imported files, and flags WarningsNotAsErrors; new checks MustNotDisableAnalyzers, MustNotSuppressInSource (assembly/module SuppressMessage, GlobalSuppressions.cs) and MustNotDowngradeGlobalConfig (.globalconfig severity downgrades); TreatWarningsAsErrors and analysis properties are now also verified in imported files (#486)
 - Check refusing explicit Microsoft.DotNet.ILCompiler package references (#492)
