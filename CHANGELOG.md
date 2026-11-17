@@ -11,6 +11,18 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+### Fixed
+### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+
+## [474.2.22] - 2026-11-17
+### Added
 - Build check - MustNotDisableUnexpectedWarnings now also checks Directory.Build.props/targets and imported files, and flags WarningsNotAsErrors; new checks MustNotDisableAnalyzers, MustNotSuppressInSource (assembly/module SuppressMessage, GlobalSuppressions.cs) and MustNotDowngradeGlobalConfig (.globalconfig severity downgrades); TreatWarningsAsErrors and analysis properties are now also verified in imported files (#486)
 - Check refusing explicit Microsoft.DotNet.ILCompiler package references (#492)
 - Build check - added a --self-test switch that starts the app, builds the service provider and resolves all checks without doing any work, so a broken install can be spotted quickly (exit 0 on success, exit 1 with a one-line reason on stderr on failure), and a --help/-h switch to show usage (#496)
@@ -35,13 +47,6 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated Credfeto.Enumeration to 1.2.160.2579
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.29.2704
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.144.1853
-### Deprecated
-### Removed
-### Deployment Changes
-
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
 
 ## [474.2.21] - 2026-10-23
 ### Changed
