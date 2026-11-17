@@ -26,7 +26,9 @@ public sealed class PackageIncludeAssetsOverridesTests : TestBase
 
     public static IEnumerable<object[]> Entries()
     {
-        return PackageIncludeAssetsOverrides.Values.Select(entry => new object[] { entry.Key, entry.Value });
+        return PackageIncludeAssetsOverrides
+            .Values.Concat(PackageIncludeAssetsOverrides.Prefixes)
+            .Select(entry => new object[] { entry.Key, entry.Value });
     }
 
     [Theory]
@@ -42,13 +44,11 @@ public sealed class PackageIncludeAssetsOverridesTests : TestBase
 
         string[] tokens = value.Split(';');
 
-        Assert.All(
-            tokens,
-            token =>
-                Assert.True(
-                    ValidAssetTokens.Contains(token),
-                    $"Package '{packageId}': '{token}' is not a valid NuGet asset name"
-                )
+        Assert.All(tokens, token =>
+            Assert.True(
+                ValidAssetTokens.Contains(token),
+                $"Package '{packageId}': '{token}' is not a valid NuGet asset name"
+            )
         );
 
         Assert.Equal(expected: tokens.Length, actual: tokens.Distinct(StringComparer.OrdinalIgnoreCase).Count());
@@ -61,5 +61,50 @@ public sealed class PackageIncludeAssetsOverridesTests : TestBase
         string[] sorted = [.. packageIds.Order(StringComparer.OrdinalIgnoreCase)];
 
         Assert.Equal(expected: sorted, actual: packageIds);
+    }
+
+    [Fact]
+    public void PrefixesAreSortedAlphabetically()
+    {
+        string[] prefixes = [.. PackageIncludeAssetsOverrides.Prefixes.Keys];
+        string[] sorted = [.. prefixes.Order(StringComparer.OrdinalIgnoreCase)];
+
+        Assert.Equal(expected: sorted, actual: prefixes);
+    }
+
+    [Fact]
+    public void PrefixesEndWithPackageNameSeparator()
+    {
+        Assert.All(PackageIncludeAssetsOverrides.Prefixes.Keys, prefix =>
+            Assert.EndsWith(expectedEndString: ".", actualString: prefix, comparisonType: StringComparison.Ordinal)
+        );
+    }
+
+    [Theory]
+    [InlineData("Serilog", "compile;runtime;build;buildTransitive")]
+    [InlineData("serilog", "compile;runtime;build;buildTransitive")]
+    [InlineData("SkiaSharp.NativeAssets.Linux", "compile;runtime;native")]
+    [InlineData("skiasharp.nativeassets.linux.nodependencies", "compile;runtime;native")]
+    [InlineData("HarfBuzzSharp.NativeAssets.Win32", "compile;runtime;native")]
+    public static void TryGetExpectedFindsOverride(string packageId, string expected)
+    {
+        bool found = PackageIncludeAssetsOverrides.TryGetExpected(packageId: packageId, out string? actual);
+
+        Assert.True(condition: found, userMessage: $"No override found for '{packageId}'");
+        Assert.Equal(expected: expected, actual: actual);
+    }
+
+    [Theory]
+    [InlineData("SomePackage")]
+    [InlineData("SkiaSharp")]
+    [InlineData("HarfBuzzSharp")]
+    [InlineData("SkiaSharp.NativeAssets")]
+    [InlineData("SkiaSharp.Views")]
+    public static void TryGetExpectedReturnsFalseWhenNoOverride(string packageId)
+    {
+        bool found = PackageIncludeAssetsOverrides.TryGetExpected(packageId: packageId, out string? actual);
+
+        Assert.False(condition: found, userMessage: $"Unexpected override found for '{packageId}'");
+        Assert.Null(actual);
     }
 }

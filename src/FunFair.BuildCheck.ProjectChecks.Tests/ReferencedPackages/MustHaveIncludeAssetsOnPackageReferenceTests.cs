@@ -78,6 +78,28 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" IncludeAssets=\"buildTransitive;Build;analyzers;runtime;compile\" />"
     )]
+    // Prefix override: the SkiaSharp/HarfBuzzSharp native asset families need "native" too.
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Linux\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Linux.NoDependencies\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Win32\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.macOS\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"HarfBuzzSharp.NativeAssets.Linux\" Version=\"8.3.1\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Foo\" Version=\"3.119.0\" IncludeAssets=\"native;runtime;compile\" />"
+    )]
+    // The base packages are not in the native asset families and keep the default.
+    [InlineData("<PackageReference Include=\"SkiaSharp\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />")]
+    [InlineData("<PackageReference Include=\"HarfBuzzSharp\" Version=\"8.3.1\" IncludeAssets=\"compile;runtime\" />")]
     public async Task WhenPackageReferenceMatchesPolicyNoErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
@@ -108,15 +130,27 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
             "<PackageReference Include=\"Microsoft.Extensions.Configuration.Binder\" Version=\"10.0.13\" />"
         );
 
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS
-                && e.Message.Contains(
-                    value: "(expected compile;runtime;analyzers;build;buildTransitive)",
-                    comparisonType: StringComparison.Ordinal
-                )
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS
+            && e.Message.Contains(
+                value: "(expected compile;runtime;analyzers;build;buildTransitive)",
+                comparisonType: StringComparison.Ordinal
+            )
+        );
+    }
+
+    [Fact]
+    public async Task WhenPackageWithPrefixOverrideIsMissingIncludeAssetsErrorReportsOverrideValueAsync()
+    {
+        CapturedLogEntry[] entries = await this.RunCheckAsync(
+            "<PackageReference Include=\"SkiaSharp.NativeAssets.Linux\" Version=\"3.119.0\" />"
+        );
+
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.EventId.Id == EVENT_ID_MISSING_INCLUDE_ASSETS
+            && e.Message.Contains(value: "(expected compile;runtime;native)", comparisonType: StringComparison.Ordinal)
         );
     }
 
@@ -179,13 +213,39 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     [InlineData(
         "<PackageReference Include=\"Microsoft.Extensions.Telemetry.Abstractions\" Version=\"10.0.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
     )]
+    // "compile;runtime" is the wrong value for the SkiaSharp/HarfBuzzSharp native asset packages;
+    // their libraries are only under runtimes/{rid}/native, so they also need "native".
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Linux\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Linux.NoDependencies\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Win32\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.macOS\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"HarfBuzzSharp.NativeAssets.Linux\" Version=\"8.3.1\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp.NativeAssets.Foo\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime\" />"
+    )]
+    // The default is not widened: an unrelated package with "native" added is still wrong.
+    [InlineData(
+        "<PackageReference Include=\"SkiaSharp\" Version=\"3.119.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
+    [InlineData(
+        "<PackageReference Include=\"SomePackage\" Version=\"1.0.0\" IncludeAssets=\"compile;runtime;native\" />"
+    )]
     public async Task WhenPackageReferenceHasWrongIncludeAssetsErrorIsLoggedAsync(string packageReferenceXml)
     {
         CapturedLogEntry[] entries = await this.RunCheckAsync(packageReferenceXml);
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_INCLUDE_ASSETS_DOES_NOT_MATCH
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.EventId.Id == EVENT_ID_INCLUDE_ASSETS_DOES_NOT_MATCH
         );
     }
 

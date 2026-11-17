@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
@@ -69,7 +68,9 @@ public sealed class MustHaveIncludeAssetsOnPackageReference : IProjectCheck
 
     private static string GetExpectedIncludeAssets(string packageId)
     {
-        return PackageIncludeAssetsOverrides.Values.GetValueOrDefault(packageId, DEFAULT_INCLUDE_ASSETS);
+        return PackageIncludeAssetsOverrides.TryGetExpected(packageId: packageId, out string? expected)
+            ? expected
+            : DEFAULT_INCLUDE_ASSETS;
     }
 
     private static bool MatchesExpected(string actual, string expected)
