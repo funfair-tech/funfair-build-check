@@ -153,7 +153,7 @@ internal static class Program
         out bool preReleaseBuild
     )
     {
-        solutionFileName = configuration.GetValue<string>(key: "solution") ?? string.Empty;
+        solutionFileName = configuration[key: "solution"] ?? string.Empty;
         warningsAsErrors = false;
         preReleaseBuild = false;
 
@@ -173,14 +173,20 @@ internal static class Program
             return false;
         }
 
-        warningsAsErrors = configuration.GetValue<bool>(key: "WarningAsErrors");
+        if (!TryGetBooleanSetting(configuration: configuration, key: "WarningAsErrors", out warningsAsErrors))
+        {
+            return false;
+        }
 
         if (warningsAsErrors)
         {
             Console.WriteLine(value: "** Running with Warnings as Errors");
         }
 
-        preReleaseBuild = configuration.GetValue<bool>(key: "PreReleaseBuild");
+        if (!TryGetBooleanSetting(configuration: configuration, key: "PreReleaseBuild", out preReleaseBuild))
+        {
+            return false;
+        }
 
         if (!warningsAsErrors)
         {
@@ -188,6 +194,27 @@ internal static class Program
         }
 
         return true;
+    }
+
+    private static bool TryGetBooleanSetting(IConfigurationRoot configuration, string key, out bool value)
+    {
+        string? setting = configuration[key: key];
+
+        if (string.IsNullOrWhiteSpace(setting))
+        {
+            value = false;
+
+            return true;
+        }
+
+        if (bool.TryParse(value: setting, result: out value))
+        {
+            return true;
+        }
+
+        Console.WriteLine(value: $"Invalid value '{setting}' for -{key}: expected true or false");
+
+        return false;
     }
 
     private static IConfigurationRoot GetCommandLineConfiguration(string[] args)

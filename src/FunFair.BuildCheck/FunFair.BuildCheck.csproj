@@ -22,6 +22,7 @@
     <IlcOptimizationPreference>Size</IlcOptimizationPreference>
     <ImplicitUsings>disable</ImplicitUsings>
     <IncludeSymbols>false</IncludeSymbols>
+    <InvariantGlobalization>true</InvariantGlobalization>
     <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>true</IsPackable>
     <IsPublishable>true</IsPublishable>
@@ -39,10 +40,11 @@
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
     <PackageTags>FunFair BuildCheck, CSharp, Project Analyzer, analyzers, dotnet tool, tool</PackageTags>
-    <PublishAot>false</PublishAot>
+    <PublishAot>true</PublishAot>
     <RepositoryUrl>https://github.com/funfair-tech/funfair-build-check</RepositoryUrl>
     <RunAOTCompilation>false</RunAOTCompilation>
     <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
+    <StripSymbols>true</StripSymbols>
     <TargetFramework>net11.0</TargetFramework>
     <TieredCompilation>true</TieredCompilation>
     <TieredPGO>true</TieredPGO>
@@ -67,7 +69,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Credfeto.Enumeration.Source.Generation.Attributes" Version="1.2.160.2579" IncludeAssets="compile;runtime" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" IncludeAssets="compile;runtime;analyzers;build;buildTransitive" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" IncludeAssets="compile;runtime" />
   </ItemGroup>
