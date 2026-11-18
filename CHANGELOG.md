@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
+- Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
 ### Deprecated
 ### Removed
 ### Deployment Changes
