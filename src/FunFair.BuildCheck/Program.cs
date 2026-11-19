@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,7 +7,6 @@ using FunFair.BuildCheck.Interfaces;
 using FunFair.BuildCheck.Runner;
 using FunFair.BuildCheck.Runner.Services;
 using FunFair.BuildCheck.Services;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FunFair.BuildCheck;
@@ -80,11 +78,18 @@ internal static class Program
 
     private static async ValueTask<int> RunChecksAsync(string[] args)
     {
-        IConfigurationRoot configuration = GetCommandLineConfiguration(args);
+        CommandLineOptions? options = CommandLineParser.Parse(args);
+
+        if (options is null)
+        {
+            Usage();
+
+            return ERROR;
+        }
 
         if (
             !GetConfiguration(
-                configuration: configuration,
+                options: options,
                 out string solutionFileName,
                 out bool warningsAsErrors,
                 out bool preReleaseBuild
@@ -147,13 +152,13 @@ internal static class Program
     }
 
     private static bool GetConfiguration(
-        IConfigurationRoot configuration,
+        CommandLineOptions options,
         out string solutionFileName,
         out bool warningsAsErrors,
         out bool preReleaseBuild
     )
     {
-        solutionFileName = configuration[key: "solution"] ?? string.Empty;
+        solutionFileName = options.Solution;
         warningsAsErrors = false;
         preReleaseBuild = false;
 
@@ -173,7 +178,7 @@ internal static class Program
             return false;
         }
 
-        if (!TryGetBooleanSetting(configuration: configuration, key: "WarningAsErrors", out warningsAsErrors))
+        if (!TryGetBooleanSetting(setting: options.WarningAsErrors, key: "WarningAsErrors", out warningsAsErrors))
         {
             return false;
         }
@@ -183,7 +188,7 @@ internal static class Program
             Console.WriteLine(value: "** Running with Warnings as Errors");
         }
 
-        if (!TryGetBooleanSetting(configuration: configuration, key: "PreReleaseBuild", out preReleaseBuild))
+        if (!TryGetBooleanSetting(setting: options.PreReleaseBuild, key: "PreReleaseBuild", out preReleaseBuild))
         {
             return false;
         }
@@ -196,10 +201,8 @@ internal static class Program
         return true;
     }
 
-    private static bool TryGetBooleanSetting(IConfigurationRoot configuration, string key, out bool value)
+    private static bool TryGetBooleanSetting(string setting, string key, out bool value)
     {
-        string? setting = configuration[key: key];
-
         if (string.IsNullOrWhiteSpace(setting))
         {
             value = false;
@@ -215,21 +218,6 @@ internal static class Program
         Console.WriteLine(value: $"Invalid value '{setting}' for -{key}: expected true or false");
 
         return false;
-    }
-
-    private static IConfigurationRoot GetCommandLineConfiguration(string[] args)
-    {
-        return new ConfigurationBuilder()
-            .AddCommandLine(
-                args: args,
-                new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                    { "-Solution", "solution" },
-                    { "-WarningAsErrors", "WarningAsErrors" },
-                    { "-PreReleaseBuild", "PreReleaseBuild" },
-                }
-            )
-            .Build();
     }
 
     private static void OutputSolutionFileName(string solutionFileName)

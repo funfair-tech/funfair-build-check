@@ -69,7 +69,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Credfeto.Enumeration.Source.Generation.Attributes" Version="1.2.160.2579" IncludeAssets="compile;runtime" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" IncludeAssets="compile;runtime" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" IncludeAssets="compile;runtime" />
   </ItemGroup>
   <ItemGroup>
