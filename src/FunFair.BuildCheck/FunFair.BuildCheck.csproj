@@ -41,6 +41,7 @@
     <PackAsTool>true</PackAsTool>
     <PackageTags>FunFair BuildCheck, CSharp, Project Analyzer, analyzers, dotnet tool, tool</PackageTags>
     <PublishAot>true</PublishAot>
+    <PublishTrimmed>true</PublishTrimmed>
     <RepositoryUrl>https://github.com/funfair-tech/funfair-build-check</RepositoryUrl>
     <RunAOTCompilation>false</RunAOTCompilation>
     <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
@@ -51,9 +52,19 @@
     <ToolCommandName>buildcheck</ToolCommandName>
     <TreatSpecificWarningsAsErrors />
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <TrimMode>full</TrimMode>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <ValidateExecutableReferencesMatchSelfContained>true</ValidateExecutableReferencesMatchSelfContained>
     <WarningsAsErrors />
+  </PropertyGroup>
+  <PropertyGroup>
+    <!--
+      The SDK hides ILLink's IL2121 (unused UnconditionalSuppressMessage) by appending it to NoWarn when
+      PublishTrimmed is true, but a NoWarn passed on the publish command line (-p:NoWarn=...) replaces that
+      append, so the warning resurfaces as an error for ConsoleAppFramework's generated ConsoleApp class.
+      Pass it to the trimmer directly so it is suppressed however NoWarn is set.
+    -->
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --nowarn IL2121</_ExtraTrimmerArgs>
   </PropertyGroup>
   <Import Project="$(SolutionDir)FunFair.props" Condition="Exists('$(SolutionDir)FunFair.props')" />
   <ItemGroup>
