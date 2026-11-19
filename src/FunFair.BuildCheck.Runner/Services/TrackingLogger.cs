@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 
@@ -7,19 +6,11 @@ namespace FunFair.BuildCheck.Runner.Services;
 
 internal sealed class TrackingLogger : ITrackingLogger
 {
-    private readonly ILogger _logger;
+    private readonly ILogger<TrackingLogger> _logger;
     private readonly bool _warningsAsErrors;
     private long _errors;
 
-    public TrackingLogger(
-        bool warningsAsErrors,
-        [SuppressMessage(
-            category: "FunFair.CodeAnalysis",
-            checkId: "FFS0024: Logger parameters should be ILogger<T>",
-            Justification = "Not created through DI"
-        )]
-            ILogger logger
-    )
+    public TrackingLogger(bool warningsAsErrors, ILogger<TrackingLogger> logger)
     {
         this._warningsAsErrors = warningsAsErrors;
         this._logger = logger;

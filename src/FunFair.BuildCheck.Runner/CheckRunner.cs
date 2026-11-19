@@ -208,7 +208,10 @@ public static class CheckRunner
             projects: projects
         );
 
-        TrackingLogger trackingLogger = new(warningsAsErrors: warningsAsErrors, logger: logger);
+        TrackingLogger trackingLogger = new(
+            warningsAsErrors: warningsAsErrors,
+            logger: new LoggerProxy<TrackingLogger>(logger)
+        );
 
         return buildServiceProvider(
             new ServiceCollection()
