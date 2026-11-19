@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Check requiring native AOT and trimming settings on dotnet tool projects (PackAsTool) - placeholder
 ### Fixed
 ### Changed
 - Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
