@@ -117,6 +117,7 @@ internal static class Setup
     {
         return services
             .AddProjectCheck<DescriptionMetadata>()
+            .AddProjectCheck<DotNetToolsMustBeNativeAotPolicy>()
             .AddProjectCheck<DotNetToolsMustBePublishablePolicy>()
             .AddProjectCheck<DotNetToolsMustNotDisableRidSpecificPackagesPolicy>()
             .AddProjectCheck<SymbolPackageFormatPolicy>()
