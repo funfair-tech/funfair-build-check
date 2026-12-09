@@ -11,12 +11,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- New error-level build check (DotNetToolsMustBeNativeAotPolicy) requires dotnet tool projects (PackAsTool) to be published as native AOT and trimmed, so the tool stays fast to start and self-contained; projects can opt out with BuildCheckAllowNonAotTool, which must be given a reason
+- DotNetToolsMustBeNativeAotPolicy: tools must be native AOT (opt out: BuildCheckAllowNonAotTool)
 ### Fixed
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
 ### Changed
 - Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
-- Parse the command line with ConsoleAppFramework, keeping -Solution, -WarningAsErrors and -PreReleaseBuild as aliases - #490
+- Parse the command line with ConsoleAppFramework, keeping -Solution/-WarningAsErrors aliases - #490
+- SDK - Updated DotNet SDK to 11.0.101
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -27,15 +28,15 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.2.22] - 2026-11-17
 ### Added
-- Build check - MustNotDisableUnexpectedWarnings now also checks Directory.Build.props/targets and imported files, and flags WarningsNotAsErrors; new checks MustNotDisableAnalyzers, MustNotSuppressInSource (assembly/module SuppressMessage, GlobalSuppressions.cs) and MustNotDowngradeGlobalConfig (.globalconfig severity downgrades); TreatWarningsAsErrors and analysis properties are now also verified in imported files (#486)
+- Build check - more warning/analyzer suppression checks; warning checks cover imported files (#486)
 - Check refusing explicit Microsoft.DotNet.ILCompiler package references (#492)
-- Build check - added a --self-test switch that starts the app, builds the service provider and resolves all checks without doing any work, so a broken install can be spotted quickly (exit 0 on success, exit 1 with a one-line reason on stderr on failure), and a --help/-h switch to show usage (#496)
+- Build check - added --self-test switch to verify the install quickly, and --help/-h (#496)
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now expects IncludeAssets "compile;runtime;native" for SkiaSharp.NativeAssets.* and HarfBuzzSharp.NativeAssets.* packages (prefix match) (#502)
+- IncludeAssets for SkiaSharp/HarfBuzzSharp.NativeAssets.* now compile;runtime;native (#502)
 ### Changed
-- Tests - CanCheckOverrideTests now run the production check registrations instead of hand-copied checks (#480)
+- Tests - CanCheckOverrideTests now use the production check registrations (#480)
 - Tests - Private async test helpers return ValueTask instead of Task (#479)
-- IncludeAssets policy overrides and tests for Microsoft.Extensions.Http.Resilience and Microsoft.Extensions.Telemetry.Abstractions (duplicate LoggerMessage generator, #462)
+- IncludeAssets overrides for Microsoft.Extensions.Http.Resilience and Telemetry.Abstractions (#462)
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.19.0
 - Dependencies - Updated FunFair.Test to 6.4.7.2960
 - Dependencies - Updated FunFair.Test.Source.Generator to 6.4.7.2960
@@ -55,9 +56,9 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ## [474.2.21] - 2026-10-23
 ### Changed
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.17.1
-- EnableConfigurationBindingGenerator=true is now required on packable or publishable projects, and EnableMicrosoftExtensionsConfigurationBinderSourceGenerator (which no package reads) is now rejected in every project
+- EnableConfigurationBindingGenerator=true required on packable/publishable projects
 ### Deployment Changes
-- Before upgrading, replace <EnableMicrosoftExtensionsConfigurationBinderSourceGenerator>true</EnableMicrosoftExtensionsConfigurationBinderSourceGenerator> with <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator> in every project; set IsPublishable=false on projects that are not packable or executables to skip the check
+- Replace EnableMicrosoftExtensionsConfigurationBinderSourceGenerator with the new property
 
 ## [474.2.20] - 2026-10-22
 ### Changed
@@ -68,11 +69,11 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Dependencies - Updated FunFair.CodeAnalysis to 7.2.20.2501
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.17.0
 - Dependencies - Updated Meziantou.Analyzer to 3.0.316
-- MustHaveIncludeAssetsOnPackageReference now requires IncludeAssets compile;runtime;analyzers;build;buildTransitive for Microsoft.Extensions.Configuration.Binder so its configuration binding source generator runs; projects referencing it with compile;runtime must update to the new value
+- IncludeAssets for Microsoft.Extensions.Configuration.Binder needs analyzers;build;buildTransitive
 
 ## [474.2.19] - 2026-10-12
 ### Added
-- IncludeAssets override for BenchmarkDotNet (compile;runtime;buildTransitive), required by the BenchmarkDotNet 0.16 build step
+- IncludeAssets override for BenchmarkDotNet (compile;runtime;buildTransitive) for 0.16
 ### Changed
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.35.0.4138
 - Dependencies - Updated Roslynator.Analyzers to 5.0.1
@@ -84,7 +85,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ### Changed
 - Dependencies - Updated Microsoft.Sbom.Targets to 4.1.13
 - Dependencies - Updated Meziantou.Analyzer to 3.0.290
-- Project Features check now validates each feature individually so they can appear in any order, rejects unknown and duplicated features, and allows runtime-async=on|off only for net11.0 or later targets
+- Project Features check validates each feature; runtime-async only allowed for net11.0+
 
 ## [474.2.17] - 2026-09-20
 ### Added
@@ -95,7 +96,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.2.16] - 2026-09-17
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now expects build;buildTransitive in IncludeAssets for Serilog, since it ships a targets file required for NativeAOT trim-safety
+- IncludeAssets for Serilog now expects build;buildTransitive for NativeAOT trim-safety
 ### Changed
 - Dependencies - Updated xunit.analyzers to 2.1.0
 - Dependencies - Updated xunit.v3 to 4.0.1
@@ -105,8 +106,8 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.2.15] - 2026-09-11
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now allows ErikEJ.DacFX.SqlServer.Rules and ErikEJ.DacFX.TSQLSmellSCA to keep build;buildTransitive in IncludeAssets, since their DacPac SQL analyzers need it to activate at build time
-- MustHaveAnalyzerPackage, MustHaveIncludeAssetsOnPackageReference and MustHaveSourceLinkPackage now recognise multi-token or all-encompassing PrivateAssets/ExcludeAssets values (e.g. ExcludeAssets="all" or "runtime;build") as analyzer-style, instead of only an exact match
+- ErikEJ.DacFX SQL rule packages may keep build;buildTransitive in IncludeAssets
+- Multi-token or 'all' PrivateAssets/ExcludeAssets values now recognised as analyzer-style
 ### Changed
 - Dependencies - Updated Nullable.Extended.Analyzer to 1.16.6891
 - SDK - Updated DotNet SDK to 10.0.401
@@ -125,17 +126,17 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.2.13] - 2026-08-25
 ### Fixed
-- MustHaveIncludeAssetsOnPackageReference now requires the analyzers asset for System.Reactive package references, since it ships analyzers
-- MustHaveIncludeAssetsOnPackageReference now requires build and buildTransitive assets for Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.CSharp.Workspaces package references, since narrowing them to the default drops the RS10xx analyzer-usage-correctness rules
+- IncludeAssets for System.Reactive now requires the analyzers asset
+- IncludeAssets for Microsoft.CodeAnalysis.CSharp(.Workspaces) now requires build;buildTransitive
 
 ## [474.2.12] - 2026-08-24
 ### Added
-- Add 6 project checks flagging legacy xunit test-host package variants (xunit, xunit.v3, xunit.v3.mtp-v2, xunit.v3.mtp-off, xunit.v3.aot, xunit.v3.aot.mtp-off) in favour of the canonical xunit.v3.aot.mtp-v2 package; xunit (v2) is checked on Library-output test projects, the xunit.v3 variants on Exe-output test projects (UseMicrosoftTestingPlatformRunner)
-- Added a project check enforcing an IncludeAssets policy on PackageReference elements, exempting analyzer-style references
+- Add 6 project checks flagging legacy xunit test-host packages in favour of xunit.v3.aot.mtp-v2
+- Added a project check enforcing an IncludeAssets policy on PackageReference elements
 ### Fixed
-- Fix pre-existing IDE1006/IDE0022 naming and style violations surfaced by the FunFair.CodeAnalysis 7.2.13.2323 bump (SCREAMING_CASE const field naming, block-bodied test methods)
-- Fix PH2071 (duplicate code shape) false positive between Setup.cs's ProjectReferences and StaticCodeAnalysis methods, surfaced by the newer Philips.CodeAnalysis.DuplicateCodeAnalyzer version, matching the existing suppression pattern already used for the other two similarly-shaped registration methods
-- Add explicit IncludeAssets to this repo's own PackageReference elements, bringing it into compliance with the new MustHaveIncludeAssetsOnPackageReference check and the existing convention already used in other FunFair repos (e.g. funfair-build-version)
+- Fix IDE1006/IDE0022 naming and style violations surfaced by FunFair.CodeAnalysis 7.2.13.2323
+- Fix PH2071 duplicate code shape false positive in Setup.cs registration methods
+- Add explicit IncludeAssets to this repo's own PackageReference elements
 ### Changed
 - Dependencies - Updated Credfeto.Enumeration to 1.2.152.2216
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.136.1515
@@ -144,22 +145,22 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Dependencies - Updated Meziantou.Analyzer to 3.0.177
 - Dependencies - Updated Roslynator.Analyzers to 5.0.0
 - Dependencies - Updated SonarAnalyzer.CSharp to 10.33.0.1635
-- ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) flags parameter instead of unconditionally exempting Exe-output projects, so a check can opt into covering test projects (which are OutputType=Exe under UseMicrosoftTestingPlatformRunner); all existing checks pass ProjectType.Library to preserve their current behaviour
-- Extract the Exe-coverage guard in ShouldUseAlternatePackage into a named local (checkCoversExeShapedProjects) for readability
+- ShouldUseAlternatePackage now takes an explicit ProjectType (Library and/or Exe) parameter
+- Extract the Exe-coverage guard in ShouldUseAlternatePackage into a named local
 
 ## [474.2.11] - 2026-08-20
 ### Added
-- Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check: flags dotnet-tool projects that set CreateRidSpecificToolPackages to false while still declaring RuntimeIdentifiers/ToolPackageRuntimeIdentifiers, which silently stops RID-specific tool packages being produced
+- Add DotNetToolsMustNotDisableRidSpecificPackagesPolicy project check
 ### Fixed
-- Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck, which had silently stopped publishing since CreateRidSpecificToolPackages was set to false
+- Restored RID-specific tool packages (e.g. FunFair.BuildCheck.linux-x64) for FunFair.BuildCheck
 ### Changed
-- Dependencies - Updated FunFair.Test.Common and FunFair.Test.Source.Generator to 6.4.0.2617, using the new AOT-compatible xunit.v3.aot.mtp-v2 test host package
+- Dependencies - FunFair.Test.Common/Source.Generator 6.4.0.2617, using xunit.v3.aot.mtp-v2
 
 ## [474.2.10] - 2026-08-19
 ### Fixed
-- SDK - Restored framework-dependent tool packaging for FunFair.BuildCheck under .NET SDK 10.0.400, whose new RID-specific tool packaging behaviour collided on DotnetToolSettings.xml across the project's RuntimeIdentifiers (NU5118)
+- SDK - Restored framework-dependent tool packaging for FunFair.BuildCheck under SDK 10.0.400
 ### Changed
-- Test code now consistently uses TestBase.GetSubstitute() instead of a mix of GetSubstitute() and Substitute.For() for creating NSubstitute mocks
+- Test code now consistently uses TestBase.GetSubstitute() for creating NSubstitute mocks
 - Dependencies - Updated AsyncFixer to 2.1.0
 - Dependencies - Updated Credfeto.Enumeration to 1.2.151.2192
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.135.1491
@@ -183,16 +184,16 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.2.9] - 2026-07-01
 ### Added
-- Ban `<AssemblyAttribute>` items in csproj files (e.g. used to smuggle in `InternalsVisibleToAttribute` or other assembly-level attributes, bypassing the existing InternalsVisibleTo item check)
+- Ban `<AssemblyAttribute>` items in csproj files (e.g. used to smuggle in InternalsVisibleTo)
 ### Fixed
-- GlobalJsonIsLatest now validates the SDK version independently of the rollForward policy (previously a global.json without rollForward skipped the version check)
+- GlobalJsonIsLatest now validates the SDK version independently of the rollForward policy
 - Named checkConfiguration argument explicitly in CheckRunner.CheckAsync call
-- Projects with `<IsTestProject>false</IsTestProject>` no longer require the `UnitTests.props` import or `UseMicrosoftTestingPlatformRunner`/`OutputType=Exe` test-runner properties
+- Projects with `<IsTestProject>false</IsTestProject>` no longer require test-runner settings
 ### Changed
-- SolutionChecks now load and parse global.json once per solution via a shared loader and de-duplicate the GlobalJson checks through a common base class
-- Optimise FunFair.BuildCheck.ProjectChecks: parse each project once and make trivial property checks data-driven
-- ProjectChecks now cache derived project XML node collections per .csproj to avoid repeated XPath scans during validation
-- ProjectChecks now register trivial property rules through shared data-driven setup and consolidate the mirrored tests into theory-based coverage
+- SolutionChecks now load and parse global.json once per solution via a shared loader
+- Optimise ProjectChecks: parse each project once and make trivial property checks data-driven
+- ProjectChecks now cache derived project XML node collections per .csproj
+- ProjectChecks register trivial property rules via shared data-driven setup and theory tests
 - SDK - Updated DotNet SDK to 10.0.301
 
 ## [474.2.8] - 2026-06-08
@@ -204,13 +205,13 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ### Added
 - Increased code coverage to 100% for FunFair.BuildCheck.ProjectChecks
 ### Fixed
-- Allow IsTestingPlatformApplication=false and TestingPlatformDotnetTestSupport on non-test Library projects that reference xunit packages
-- GeneratedCodeAttribute exclusion regex in UnitTests.props now correctly excludes source-generated types from coverage reports
+- Allow IsTestingPlatformApplication=false and TestingPlatformDotnetTestSupport on non-test Library
+- GeneratedCodeAttribute exclusion regex in UnitTests.props now excludes source-generated types
 ### Changed
 - Removed unreachable dead-code null guards from FunFair.BuildCheck.ProjectChecks
-- Converted DoesNotReferenceByDllTests to use [Theory]/[InlineData] instead of duplicate [Fact] methods
+- Converted DoesNotReferenceByDllTests to use [Theory]/[InlineData] instead of duplicate [Fact]s
 ### Removed
-- Removed pre-.NET 9 conditional compilation guards and dead fallback code from FunFair.BuildCheck.Runner
+- Removed pre-.NET 9 conditional compilation guards and dead code from FunFair.BuildCheck.Runner
 
 ## [474.2.6] - 2026-06-03
 ### Added
@@ -218,14 +219,14 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Unit tests for FunFair.BuildCheck.SolutionChecks to achieve 100% code coverage
 - Unit tests for FunFair.BuildCheck.Runner to achieve 100% code coverage
 - Added tests for FunFair.BuildCheck.ProjectChecks project checks
-- MustNotUseInternalsVisibleTo rule: fail the build whenever InternalsVisibleTo is present in any .csproj file
+- MustNotUseInternalsVisibleTo rule: fail the build whenever InternalsVisibleTo is in a .csproj
 - Additional unit tests to raise FunFair.BuildCheck.Runner code coverage to 95.7%
-- XUnitV3ProjectsShouldDefineIsTestingPlatformApplication: errors when an xunit.v3 test project does not define IsTestingPlatformApplication=true, or when a project with IsTestProject=false defines it
-- TestHarness Exe projects must define TestingPlatformDotnetTestSupport=false and IsTestProject=false
+- XUnitV3ProjectsShouldDefineIsTestingPlatformApplication: require it on xunit.v3 test projects
+- TestHarness Exe projects must set TestingPlatformDotnetTestSupport=false and IsTestProject=false
 - TestHarness Exe projects must define IsTestingPlatformApplication=false
 ### Changed
 - Exclude source-generated code (GeneratedCode attribute) from coverage measurements
-- XUnitV3ProjectsShouldDefineTestingPlatformDotnetTestSupport: now also errors when a project with IsTestProject=false defines TestingPlatformDotnetTestSupport
+- XUnitV3ProjectsShouldDefineTestingPlatformDotnetTestSupport: error if set when IsTestProject=false
 
 ## [474.2.5] - 2026-05-22
 ### Added
@@ -235,14 +236,14 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ## [474.2.4] - 2026-05-22
 ### Added
 - Test projects must import the UnitTests.props file
-- `MustNotSpecifyBothPublishAotAndPublishReadyToRunPolicy`: error if both `PublishAot` and `PublishReadyToRun` are set to `true`
+- `MustNotSpecifyBothPublishAotAndPublishReadyToRunPolicy`: error if both are set to `true`
 ### Fixed
 - Disabled local publish step for multi-target-framework tool project to fix pre-commit hook
 ### Changed
 - SDK - Updated DotNet SDK to 10.0.200
-- `ProjectsShouldHaveTrimAnalyzerConfiguredPolicy`: `EnableTrimAnalyzer` must be `true` or `false`; must be `true` when `IsTrimmable` is `true`
+- `ProjectsShouldHaveTrimAnalyzerConfiguredPolicy`: `EnableTrimAnalyzer` set, `true` if IsTrimmable
 ### Removed
-- Removed `PublishableProjectsThatPassTrimAnalyzerShouldHavePublishedTrimmedSetPolicy` - was permanently disabled and served no purpose
+- Removed `PublishableProjectsThatPassTrimAnalyzerShouldHavePublishedTrimmedSetPolicy` (disabled)
 
 ## [474.2.3] - 2026-02-10
 ### Removed
@@ -283,7 +284,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [474.1.4] - 2025-08-15
 ### Added
-- Check for <WarnOnPackingNonPackableProject> property on non-packable projects so can build with warnings as errors without getting errors saying that the explicitly <IsPackable>false</IsPackable> project couldn't be packed
+- Check for <WarnOnPackingNonPackableProject> property on non-packable projects
 ### Changed
 - Dependencies - Updated Philips.CodeAnalysis.MaintainabilityAnalyzers to 1.8.0
 
@@ -307,7 +308,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Dependencies - Updated FunFair.Test.Common to 6.1.285.1620
 - Dependencies - Updated FunFair.CodeAnalysis to 7.1.22.1366
 - Dependencies - Updated Credfeto.Version.Information.Generator to 1.0.114.790
-- Switched Must user open api analyzers to must not as building with net10 reports warnings The IncludeOpenAPIAnalyzers property and its associated MVC API analyzers are deprecated and will be removed in a future release.
+- Switched Must use open api analyzers to must not, as they are deprecated in net10
 
 ## [474.1.2] - 2025-04-26
 ### Changed
@@ -621,7 +622,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - FF-1429 - Updated Microsoft.Extensions to 7.0.3
 - FF-3881 - Updated DotNet SDK to 7.0.200
 - SDK - Updated DotNet SDK to 7.0.202
-- Forced version to be greater than what got accidentally uploaded, marked as do not use, but dotnet insists on installing
+- Forced version above an accidentally uploaded version that dotnet insists on installing
 
 ## [6.3.5] - 2023-01-22
 ### Added
@@ -729,7 +730,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [3.9.2] - 2022-05-18
 ### Added
-- Using Microsoft.AspNetCore.Authentication.JwtBearer package should include System.IdentityModel.Tokens.Jwt
+- Using Microsoft.AspNetCore.Authentication.JwtBearer should include System.IdentityModel.Tokens.Jwt
 - Enabled AOT Compilation
 - Configurable XMLDOC comment requirements.
 ### Changed
@@ -839,7 +840,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ## [3.2.1] - 2021-07-07
 ### Added
 - Checks for metadata on packable projects - Description, RepositoryUrl, PackageTags
-- Checks for common metadata import on packable projects via DOTNET_PACK_PROJECT_METADATA_IMPORT environment variable
+- Checks for common metadata import on packable projects via DOTNET_PACK_PROJECT_METADATA_IMPORT
 ### Changed
 - FF-1429 - Updated Roslynator.Analyzers to 3.2.0
 - FF-1429 - Updated NuGet to 5.10.0
@@ -891,7 +892,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 ## [2.1.0] - 2021-01-27
 ### Added
 - Force use of abstrations package for Microsoft.Extensions.Caching.Memory in non-exe's
-- Added new Setting DOTNET_PACKABLE with options for NONE, ALL, LIBRARIES, LIBRARY_TOOL, TOOLS or a comma separated list of project names
+- Added Setting DOTNET_PACKABLE: NONE, ALL, LIBRARIES, LIBRARY_TOOL, TOOLS or a list of projects
 ### Changed
 - FF-1429 - Updated SonarAnalyzer.CSharp to 8.15.0.24505
 - FF-1429 - Updated Microsoft.Extensions to 5.0.1
@@ -907,7 +908,7 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 - Check that project exists when using project references.
 - Check that a library does not depend on an executable.
 - Check that Microsoft.CodeAnalysis.FxCopAnalyzers is not enabled for .net 5.0 targets
-- Check that Microsoft.Extensions.Hosting is referenced as an abstractions package rather than a full package
+- Check that Microsoft.Extensions.Hosting is referenced as an abstractions package
 ### Changed
 - FF-1429 - Updated Microsoft.Extensions to 5.0.0
 - FF-1429 - Updated Microsoft.VisualStudio.Threading.Analyzers to 16.8.55
@@ -948,11 +949,11 @@ Releases that have at least been deployed to staging, BUT NOT necessarily releas
 
 ## [1.16.0] - 2020-09-16
 ### Added
-- Checks that DocumentationFile is defined in a ways that it doesn't contain things that change on a per .net core version basis.
+- Checks that DocumentationFile does not contain things that change per .net core version
 
 ## [1.15.0] - 2020-09-15
 ### Added
-- Checks for unexpected use of ToString where it would output the class name rather than a readable per instance value.
+- Checks for unexpected use of ToString where it would output the class name
 ### Changed
 - FF-1429 - Updated SonarAnalyzer.CSharp to 8.13.0.21683
 
