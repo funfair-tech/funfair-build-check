@@ -36,7 +36,6 @@ internal static class Setup
             .AddProjectCheck<LibrariesShouldBePackablePolicy>()
             .AddProjectCheck<MustNotDisableUnexpectedWarnings>()
             .AddProjectCheck<MustNotDisableAnalyzers>()
-            .AddProjectCheck<MustNotSuppressInSource>()
             .AddProjectCheck<MustNotDowngradeGlobalConfig>()
             .AddProjectCheck<MustSpecifyOutputType>()
             .AddProjectCheck<NoPreReleaseNuGetPackages>()
