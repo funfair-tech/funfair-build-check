@@ -13,7 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
-- Removed the C# source scan for SuppressMessage attributes (placeholder)
+- Removed the C# source scan for assembly/module SuppressMessage; checks project settings only - #513
 ### Changed
 ### Deprecated
 ### Removed
