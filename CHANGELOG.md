@@ -14,6 +14,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - DotNetToolsMustBeNativeAotPolicy: tools must be native AOT (opt out: BuildCheckAllowNonAotTool)
 ### Fixed
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
+- Removed the C# source scan for SuppressMessage attributes (placeholder)
 ### Changed
 - Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
 - Parse the command line with ConsoleAppFramework, keeping -Solution/-WarningAsErrors aliases - #490
