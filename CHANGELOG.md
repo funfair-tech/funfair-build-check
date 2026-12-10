@@ -11,13 +11,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- DotNetToolsMustBeNativeAotPolicy: tools must be native AOT (opt out: BuildCheckAllowNonAotTool)
 ### Fixed
-- Restored the coverage exclusion for ConsoleAppFramework generated sources
 ### Changed
-- Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
-- Parse the command line with ConsoleAppFramework, keeping -Solution/-WarningAsErrors aliases - #490
-- SDK - Updated DotNet SDK to 11.0.101
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -25,6 +20,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
+## [474.2.23] - 2026-12-10
+### Added
+- DotNetToolsMustBeNativeAotPolicy: tools must be native AOT (opt out: BuildCheckAllowNonAotTool)
+### Fixed
+- Restored the coverage exclusion for ConsoleAppFramework generated sources
+### Changed
+- Publish buildcheck as a native AOT, trimmed, per-RID dotnet tool - #490
+- Parse the command line with ConsoleAppFramework, keeping -Solution/-WarningAsErrors aliases - #490
+- SDK - Updated DotNet SDK to 11.0.101
 
 ## [474.2.22] - 2026-11-17
 ### Added
