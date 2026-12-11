@@ -114,7 +114,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
     // native package; a native AOT tool also needs at least one platform RID or no native package is produced.
     private void CheckRuntimeIdentifiers(in ProjectContext project)
     {
-        IReadOnlyList<string> runtimeIdentifiers = GetRuntimeIdentifiers(project);
+        IReadOnlyList<string> runtimeIdentifiers = ProjectValueHelpers.SplitList(project.GetRuntimeIdentifiers());
 
         if (!runtimeIdentifiers.Contains(value: ANY_RUNTIME_IDENTIFIER, comparer: StringComparer.OrdinalIgnoreCase))
         {
@@ -134,21 +134,6 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
                 anyRuntimeIdentifier: ANY_RUNTIME_IDENTIFIER
             );
         }
-    }
-
-    private static IReadOnlyList<string> GetRuntimeIdentifiers(in ProjectContext project)
-    {
-        string? value = project.GetProperty("RuntimeIdentifiers");
-
-        if (value is null)
-        {
-            return [];
-        }
-
-        return value.Split(
-            separator: ';',
-            options: StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries
-        );
     }
 
     private static bool IsPublishAot(in ProjectContext project)
