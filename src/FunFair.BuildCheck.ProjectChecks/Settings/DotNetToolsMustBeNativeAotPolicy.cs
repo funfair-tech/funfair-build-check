@@ -19,6 +19,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
     private const string TOOL_PACKAGE_RUNTIME_IDENTIFIERS = "ToolPackageRuntimeIdentifiers";
     private const string TOOL_PACKAGE_RUNTIME_IDENTIFIERS_VALUE = "$(RuntimeIdentifiers)";
 
+    // Sort order: report order (AOT publishing and compatibility, then analyzers, then trimming)
     private static readonly IReadOnlyList<RequiredProperty> RequiredProperties =
     [
         new(Name: "PublishAot", Value: "true"),
