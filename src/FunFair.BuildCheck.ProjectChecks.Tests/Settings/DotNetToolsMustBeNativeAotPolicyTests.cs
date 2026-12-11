@@ -14,6 +14,12 @@ namespace FunFair.BuildCheck.ProjectChecks.Tests.Settings;
 
 public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 {
+    private const string TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR =
+        "ToolPackageRuntimeIdentifiers to exactly $(RuntimeIdentifiers)";
+    private const string MISSING_ANY_ERROR = "must include any in RuntimeIdentifiers";
+    private const string MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR = "platform runtime identifier other than any";
+
+    // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
     private static readonly IReadOnlyDictionary<string, string> CompliantToolProperties = new Dictionary<
         string,
         string
@@ -27,7 +33,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
         ["EnableAotAnalyzer"] = "true",
         ["PublishTrimmed"] = "true",
         ["TrimMode"] = "full",
-        ["RuntimeIdentifiers"] = "linux-x64;win-x64",
+        ["RuntimeIdentifiers"] = "linux-x64;win-x64;any",
+        ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
     };
 
     [Fact]
@@ -73,22 +80,91 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
         return this.RunCheckAsync(project: project, expectedErrorFragments: []);
     }
 
+    [Theory]
+    [InlineData("$(RuntimeIdentifiers)")]
+    [InlineData(" $(runtimeidentifiers) ")]
+    [InlineData("$(RUNTIMEIDENTIFIERS)")]
+    public Task WhenToolPackageRuntimeIdentifiersReferencesRuntimeIdentifiersNoErrorIsLoggedAsync(string value)
+    {
+        ProjectContext project = BuildProjectContext(With(name: "ToolPackageRuntimeIdentifiers", value: value));
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: []);
+    }
+
+    [Theory]
+    [InlineData("linux-x64;win-x64;any")]
+    [InlineData("$(RuntimeIdentifier)")]
+    [InlineData("$(RuntimeIdentifiers);osx-arm64")]
+    [InlineData("")]
+    public Task WhenToolPackageRuntimeIdentifiersIsNotRuntimeIdentifiersReferenceErrorIsLoggedAsync(string value)
+    {
+        ProjectContext project = BuildProjectContext(With(name: "ToolPackageRuntimeIdentifiers", value: value));
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: [TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR]);
+    }
+
     [Fact]
-    public Task WhenToolProjectHasAllRequiredSettingsWithToolPackageRuntimeIdentifiersNoErrorIsLoggedAsync()
+    public Task WhenToolProjectHasNoToolPackageRuntimeIdentifiersErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            Without("RuntimeIdentifiers")
-                .Append(KeyValuePair.Create(key: "ToolPackageRuntimeIdentifiers", value: "linux-x64;win-x64"))
+            Without("ToolPackageRuntimeIdentifiers").ToDictionary(StringComparer.Ordinal)
+        );
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: [TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR]);
+    }
+
+    [Theory]
+    [InlineData("linux-x64;any")]
+    [InlineData(" linux-x64 ; ; any ")]
+    [InlineData("any;linux-x64")]
+    public Task WhenNativeAotToolListsPlatformAndAnyRuntimeIdentifiersNoErrorIsLoggedAsync(string value)
+    {
+        ProjectContext project = BuildProjectContext(With(name: "RuntimeIdentifiers", value: value));
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: []);
+    }
+
+    [Theory]
+    [InlineData("linux-x64;win-x64")]
+    [InlineData("linux-x64;anything")]
+    public Task WhenToolProjectRuntimeIdentifiersDoNotIncludeAnyErrorIsLoggedAsync(string value)
+    {
+        ProjectContext project = BuildProjectContext(With(name: "RuntimeIdentifiers", value: value));
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: [MISSING_ANY_ERROR]);
+    }
+
+    [Theory]
+    [InlineData("any")]
+    [InlineData(" ANY ;; ")]
+    public Task WhenNativeAotToolRuntimeIdentifiersAreOnlyAnyErrorIsLoggedAsync(string value)
+    {
+        ProjectContext project = BuildProjectContext(With(name: "RuntimeIdentifiers", value: value));
+
+        return this.RunCheckAsync(
+            project: project,
+            expectedErrorFragments: [MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR]
+        );
+    }
+
+    [Fact]
+    public Task WhenNonAotToolRuntimeIdentifiersAreOnlyAnyOnlyPublishAotErrorIsLoggedAsync()
+    {
+        ProjectContext project = BuildProjectContext(
+            Without("PublishAot")
+                .Where(p => !StringComparer.Ordinal.Equals(x: p.Key, y: "RuntimeIdentifiers"))
+                .Append(KeyValuePair.Create(key: "RuntimeIdentifiers", value: "any"))
                 .ToDictionary(StringComparer.Ordinal)
         );
 
-        return this.RunCheckAsync(project: project, expectedErrorFragments: []);
+        return this.RunCheckAsync(project: project, expectedErrorFragments: ["PublishAot to true"]);
     }
 
     [Fact]
     public Task WhenToolProjectHasAllRequiredSettingsInDifferentCaseNoErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["OutputType"] = "Exe",
@@ -99,7 +175,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
                 ["EnableAotAnalyzer"] = "True",
                 ["PublishTrimmed"] = "TRUE",
                 ["TrimMode"] = "Full",
-                ["RuntimeIdentifiers"] = "linux-x64",
+                ["RuntimeIdentifiers"] = "linux-x64;ANY",
+                ["ToolPackageRuntimeIdentifiers"] = "$(RUNTIMEIDENTIFIERS)",
             }
         );
 
@@ -169,7 +246,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
         return this.RunCheckAsync(
             project: project,
-            expectedErrorFragments: ["ToolPackageRuntimeIdentifiers or RuntimeIdentifiers"]
+            // Sort order: order the policy checks the rules
+            expectedErrorFragments: [MISSING_ANY_ERROR, MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR]
         );
     }
 
@@ -180,7 +258,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
         return this.RunCheckAsync(
             project: project,
-            expectedErrorFragments: ["ToolPackageRuntimeIdentifiers or RuntimeIdentifiers"]
+            // Sort order: order the policy checks the rules
+            expectedErrorFragments: [MISSING_ANY_ERROR, MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR]
         );
     }
 
@@ -195,7 +274,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
         return this.RunCheckAsync(
             project: project,
-            expectedErrorFragments: ["ToolPackageRuntimeIdentifiers or RuntimeIdentifiers"]
+            // Sort order: order the policy checks the rules
+            expectedErrorFragments: [MISSING_ANY_ERROR, MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR]
         );
     }
 
@@ -208,6 +288,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
         return this.RunCheckAsync(
             project: project,
+            // Sort order: required property errors in policy order, then runtime identifier errors
             expectedErrorFragments:
             [
                 "PublishAot to true",
@@ -216,7 +297,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
                 "EnableAotAnalyzer to true",
                 "PublishTrimmed to true",
                 "TrimMode to full",
-                "ToolPackageRuntimeIdentifiers or RuntimeIdentifiers",
+                TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR,
+                MISSING_ANY_ERROR,
             ]
         );
     }
@@ -227,16 +309,79 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectOptsOutWithReasonNoErrorIsLoggedAsync(string optOut)
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["OutputType"] = "Exe",
                 ["PackAsTool"] = "true",
                 ["BuildCheckAllowNonAotTool"] = optOut,
                 ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
+                ["RuntimeIdentifiers"] = "any",
+                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
             }
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: []);
+    }
+
+    [Fact]
+    public Task WhenOptedOutToolHasNoToolPackageRuntimeIdentifiersErrorIsLoggedAsync()
+    {
+        ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["OutputType"] = "Exe",
+                ["PackAsTool"] = "true",
+                ["BuildCheckAllowNonAotTool"] = "true",
+                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
+                ["RuntimeIdentifiers"] = "any",
+            }
+        );
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: [TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR]);
+    }
+
+    [Fact]
+    public Task WhenOptedOutToolRuntimeIdentifiersDoNotIncludeAnyErrorIsLoggedAsync()
+    {
+        ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["OutputType"] = "Exe",
+                ["PackAsTool"] = "true",
+                ["BuildCheckAllowNonAotTool"] = "true",
+                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
+                ["RuntimeIdentifiers"] = "linux-x64",
+                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
+            }
+        );
+
+        return this.RunCheckAsync(project: project, expectedErrorFragments: [MISSING_ANY_ERROR]);
+    }
+
+    [Fact]
+    public Task WhenOptedOutToolWithPublishAotRuntimeIdentifiersAreOnlyAnyErrorIsLoggedAsync()
+    {
+        ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["OutputType"] = "Exe",
+                ["PackAsTool"] = "true",
+                ["BuildCheckAllowNonAotTool"] = "true",
+                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
+                ["PublishAot"] = "true",
+                ["RuntimeIdentifiers"] = "any",
+                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
+            }
+        );
+
+        return this.RunCheckAsync(
+            project: project,
+            expectedErrorFragments: [MISSING_PLATFORM_RUNTIME_IDENTIFIER_ERROR]
+        );
     }
 
     [Theory]
@@ -278,6 +423,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectHasReasonButOptOutFalseRequiredPropertiesAreStillCheckedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["OutputType"] = "Exe",
@@ -289,7 +435,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
                 ["EnableAotAnalyzer"] = "true",
                 ["PublishTrimmed"] = "true",
                 ["TrimMode"] = "full",
-                ["RuntimeIdentifiers"] = "linux-x64",
+                ["RuntimeIdentifiers"] = "linux-x64;any",
+                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
             }
         );
 
