@@ -37,6 +37,20 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
         ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
     };
 
+    // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
+    private static readonly IReadOnlyDictionary<string, string> CompliantOptedOutToolProperties = new Dictionary<
+        string,
+        string
+    >(StringComparer.Ordinal)
+    {
+        ["OutputType"] = "Exe",
+        ["PackAsTool"] = "true",
+        ["BuildCheckAllowNonAotTool"] = "true",
+        ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
+        ["RuntimeIdentifiers"] = "any",
+        ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
+    };
+
     [Fact]
     public Task WhenNotAToolProjectWithNoAotSettingsNoErrorIsLoggedAsync()
     {
@@ -313,16 +327,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectOptsOutWithReasonNoErrorIsLoggedAsync(string optOut)
     {
         ProjectContext project = BuildProjectContext(
-            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OutputType"] = "Exe",
-                ["PackAsTool"] = "true",
-                ["BuildCheckAllowNonAotTool"] = optOut,
-                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
-                ["RuntimeIdentifiers"] = "any",
-                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
-            }
+            With(baseline: CompliantOptedOutToolProperties, name: "BuildCheckAllowNonAotTool", value: optOut)
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: []);
@@ -332,15 +337,8 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenOptedOutToolHasNoToolPackageRuntimeIdentifiersErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OutputType"] = "Exe",
-                ["PackAsTool"] = "true",
-                ["BuildCheckAllowNonAotTool"] = "true",
-                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
-                ["RuntimeIdentifiers"] = "any",
-            }
+            Without(baseline: CompliantOptedOutToolProperties, name: "ToolPackageRuntimeIdentifiers")
+                .ToDictionary(StringComparer.Ordinal)
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: [TOOL_PACKAGE_RUNTIME_IDENTIFIERS_ERROR]);
@@ -350,16 +348,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenOptedOutToolRuntimeIdentifiersDoNotIncludeAnyErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OutputType"] = "Exe",
-                ["PackAsTool"] = "true",
-                ["BuildCheckAllowNonAotTool"] = "true",
-                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
-                ["RuntimeIdentifiers"] = "linux-x64",
-                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
-            }
+            With(baseline: CompliantOptedOutToolProperties, name: "RuntimeIdentifiers", value: "linux-x64")
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: [MISSING_ANY_ERROR]);
@@ -369,17 +358,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenOptedOutToolWithPublishAotRuntimeIdentifiersAreOnlyAnyErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OutputType"] = "Exe",
-                ["PackAsTool"] = "true",
-                ["BuildCheckAllowNonAotTool"] = "true",
-                ["BuildCheckAllowNonAotToolReason"] = "Built on Roslyn which is not AOT compatible",
-                ["PublishAot"] = "true",
-                ["RuntimeIdentifiers"] = "any",
-                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
-            }
+            With(baseline: CompliantOptedOutToolProperties, name: "PublishAot", value: "true")
         );
 
         return this.RunCheckAsync(
@@ -487,12 +466,29 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
     private static IEnumerable<KeyValuePair<string, string>> Without(string name)
     {
-        return CompliantToolProperties.Where(p => !StringComparer.Ordinal.Equals(x: p.Key, y: name));
+        return Without(baseline: CompliantToolProperties, name: name);
+    }
+
+    private static IEnumerable<KeyValuePair<string, string>> Without(
+        IReadOnlyDictionary<string, string> baseline,
+        string name
+    )
+    {
+        return baseline.Where(p => !StringComparer.Ordinal.Equals(x: p.Key, y: name));
     }
 
     private static Dictionary<string, string> With(string name, string value)
     {
-        Dictionary<string, string> properties = new(CompliantToolProperties, StringComparer.Ordinal) { [name] = value };
+        return With(baseline: CompliantToolProperties, name: name, value: value);
+    }
+
+    private static Dictionary<string, string> With(
+        IReadOnlyDictionary<string, string> baseline,
+        string name,
+        string value
+    )
+    {
+        Dictionary<string, string> properties = new(baseline, StringComparer.Ordinal) { [name] = value };
 
         return properties;
     }
