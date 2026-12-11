@@ -41,6 +41,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenNotAToolProjectWithNoAotSettingsNoErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal) { ["OutputType"] = "Exe" }
         );
 
@@ -51,6 +52,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenPackAsToolFalseWithNoAotSettingsNoErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal) { ["OutputType"] = "Exe", ["PackAsTool"] = "false" }
         );
 
@@ -61,6 +63,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenIdentifiedAsToolOnlyByToolCommandNameNoErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["OutputType"] = "Exe",
@@ -283,6 +286,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectHasNoAotSettingsEveryMissingPropertyIsReportedAsync()
     {
         ProjectContext project = BuildProjectContext(
+            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
             new Dictionary<string, string>(StringComparer.Ordinal) { ["OutputType"] = "Exe", ["PackAsTool"] = "true" }
         );
 
@@ -390,6 +394,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     [InlineData("   ")]
     public Task WhenToolProjectOptsOutWithoutReasonErrorIsLoggedAsync(string? reason)
     {
+        // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
         Dictionary<string, string> properties = new(Without("PublishAot"), StringComparer.Ordinal)
         {
             ["BuildCheckAllowNonAotTool"] = "true",
@@ -404,6 +409,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
 
         return this.RunCheckAsync(
             project: project,
+            // Sort order: order the policy checks the rules
             expectedErrorFragments: ["BuildCheckAllowNonAotToolReason is missing or empty", "PublishAot to true"]
         );
     }
