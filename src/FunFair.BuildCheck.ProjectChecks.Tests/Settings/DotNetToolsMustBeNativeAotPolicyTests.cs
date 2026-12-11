@@ -168,11 +168,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenNonAotToolRuntimeIdentifiersAreOnlyAnyOnlyPublishAotErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            With(
-                baseline: Without("PublishAot").ToDictionary(StringComparer.Ordinal),
-                name: "RuntimeIdentifiers",
-                value: "any"
-            )
+            With(baseline: Without("PublishAot"), name: "RuntimeIdentifiers", value: "any")
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: ["PublishAot to true"]);
@@ -285,11 +281,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectHasOnlySingularRuntimeIdentifierErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            With(
-                baseline: Without("RuntimeIdentifiers").ToDictionary(StringComparer.Ordinal),
-                name: "RuntimeIdentifier",
-                value: "linux-x64"
-            )
+            With(baseline: Without("RuntimeIdentifiers"), name: "RuntimeIdentifier", value: "linux-x64")
         );
 
         return this.RunCheckAsync(
@@ -427,7 +419,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     {
         ProjectContext project = BuildProjectContext(
             With(
-                baseline: Without("PublishTrimmed").ToDictionary(StringComparer.Ordinal),
+                baseline: Without("PublishTrimmed"),
                 name: "BuildCheckAllowNonAotToolReason",
                 value: "Reason without the opt-out flag"
             )
@@ -474,7 +466,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     }
 
     private static Dictionary<string, string> With(
-        IReadOnlyDictionary<string, string> baseline,
+        IEnumerable<KeyValuePair<string, string>> baseline,
         string name,
         string value
     )
