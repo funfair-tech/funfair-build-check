@@ -27,16 +27,6 @@ internal static partial class DotNetToolsMustBeNativeAotPolicyLoggingExtensions
     );
 
     [LoggerMessage(
-        EventId = 3,
-        Level = LogLevel.Error,
-        Message = "{projectName}: DotNet tools must set ToolPackageRuntimeIdentifiers or RuntimeIdentifiers to a non-empty list of runtime identifiers so per-RID native packages are produced."
-    )]
-    public static partial void MustSpecifyToolPackageRuntimeIdentifiers(
-        this ILogger<DotNetToolsMustBeNativeAotPolicy> logger,
-        string projectName
-    );
-
-    [LoggerMessage(
         EventId = 4,
         Level = LogLevel.Error,
         Message = "{projectName}: {optOutProperty} is set to true but {reasonProperty} is missing or empty; the opt-out from native AOT requires a reason."
@@ -46,5 +36,38 @@ internal static partial class DotNetToolsMustBeNativeAotPolicyLoggingExtensions
         string projectName,
         string optOutProperty,
         string reasonProperty
+    );
+
+    [LoggerMessage(
+        EventId = 5,
+        Level = LogLevel.Error,
+        Message = "{projectName}: DotNet tools must set ToolPackageRuntimeIdentifiers to exactly {requiredValue} so the tool packages follow RuntimeIdentifiers."
+    )]
+    public static partial void MustSetToolPackageRuntimeIdentifiersFromRuntimeIdentifiers(
+        this ILogger<DotNetToolsMustBeNativeAotPolicy> logger,
+        string projectName,
+        string requiredValue
+    );
+
+    [LoggerMessage(
+        EventId = 6,
+        Level = LogLevel.Error,
+        Message = "{projectName}: DotNet tools must include {anyRuntimeIdentifier} in RuntimeIdentifiers so a framework-dependent fallback package is produced."
+    )]
+    public static partial void RuntimeIdentifiersMustIncludeAny(
+        this ILogger<DotNetToolsMustBeNativeAotPolicy> logger,
+        string projectName,
+        string anyRuntimeIdentifier
+    );
+
+    [LoggerMessage(
+        EventId = 7,
+        Level = LogLevel.Error,
+        Message = "{projectName}: DotNet tools with PublishAot set to true must list at least one platform runtime identifier other than {anyRuntimeIdentifier} in RuntimeIdentifiers."
+    )]
+    public static partial void NativeAotToolMustListPlatformRuntimeIdentifier(
+        this ILogger<DotNetToolsMustBeNativeAotPolicy> logger,
+        string projectName,
+        string anyRuntimeIdentifier
     );
 }
