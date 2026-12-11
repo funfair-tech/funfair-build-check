@@ -47,7 +47,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
         this.CheckToolPackageRuntimeIdentifiers(project);
         this.CheckRuntimeIdentifiers(project);
 
-        if (IsOptOutRequested(project))
+        if (IsPropertyTrue(project: project, name: ALLOW_NON_AOT_TOOL))
         {
             if (project.HasProperty(ALLOW_NON_AOT_TOOL_REASON))
             {
@@ -67,9 +67,9 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
         return ValueTask.CompletedTask;
     }
 
-    private static bool IsOptOutRequested(in ProjectContext project)
+    private static bool IsPropertyTrue(in ProjectContext project, string name)
     {
-        return StringComparer.OrdinalIgnoreCase.Equals(x: project.GetProperty(ALLOW_NON_AOT_TOOL), y: "true");
+        return StringComparer.OrdinalIgnoreCase.Equals(x: project.GetProperty(name), y: "true");
     }
 
     private void CheckRequiredProperties(in ProjectContext project)
@@ -125,7 +125,7 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
         }
 
         if (
-            IsPublishAot(project)
+            IsPropertyTrue(project: project, name: "PublishAot")
             && runtimeIdentifiers.All(rid => StringComparer.OrdinalIgnoreCase.Equals(x: rid, y: ANY_RUNTIME_IDENTIFIER))
         )
         {
@@ -134,11 +134,6 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
                 anyRuntimeIdentifier: ANY_RUNTIME_IDENTIFIER
             );
         }
-    }
-
-    private static bool IsPublishAot(in ProjectContext project)
-    {
-        return StringComparer.OrdinalIgnoreCase.Equals(x: project.GetProperty("PublishAot"), y: "true");
     }
 
     [DebuggerDisplay("{Name,nq}={Value,nq}")]
