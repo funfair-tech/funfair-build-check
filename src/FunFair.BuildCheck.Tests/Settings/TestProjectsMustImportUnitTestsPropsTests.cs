@@ -18,7 +18,10 @@ public sealed class TestProjectsMustImportUnitTestsPropsTests : TestBase
     public async Task TestProjectWithImportProducesNoErrorAsync()
     {
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         ProjectContext project = BuildProjectContext(
             name: "Sample.Tests.csproj",
@@ -41,7 +44,10 @@ public sealed class TestProjectsMustImportUnitTestsPropsTests : TestBase
     public async Task TestProjectWithoutImportLogsErrorAsync()
     {
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         ProjectContext project = BuildProjectContext(
             name: "Sample.Tests.csproj",
@@ -73,7 +79,10 @@ public sealed class TestProjectsMustImportUnitTestsPropsTests : TestBase
     public async Task NonTestProjectWithoutImportProducesNoErrorAsync()
     {
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         ProjectContext project = BuildProjectContext(
             name: "Sample.Library.csproj",

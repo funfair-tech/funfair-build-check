@@ -23,7 +23,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -40,7 +43,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -57,7 +63,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -74,7 +83,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -91,7 +103,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -108,7 +123,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -125,7 +143,10 @@ public sealed class TestProjectsSettingsTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<TestProjectsMustImportUnitTestsProps> logger = new();
-        TestProjectsMustImportUnitTestsProps check = new(logger: logger);
+        TestProjectsMustImportUnitTestsProps check = new(
+            repositorySettings: GetSubstitute<IRepositorySettings>(),
+            logger: logger
+        );
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 

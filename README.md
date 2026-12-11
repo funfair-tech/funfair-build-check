@@ -18,6 +18,11 @@ buildcheck -Solution D:\Source\Solution.slnx [-WarningAsErrors true|false] [-Pre
 
 * All projects referenced in the solution exist on disk
 * All project to project references exist on disk
+* Props files a project imports must exist on disk (Error), with `$(SolutionDir)` resolved to the directory
+  containing the solution being checked. This applies to the packable project import
+  (`DOTNET_PACK_PROJECT_METADATA_IMPORT`), `$(SolutionDir)UnitTests.props` in test projects, and
+  `$(SolutionDir)Analyzer.props`, `$(SolutionDir)NativeAot.props` and `$(SolutionDir)SourceGenerator.props`
+  wherever they are imported. An `Exists(...)` condition on the import does not exempt it.
 * Dotnet tool projects (`PackAsTool` set to `true`) must ship as native AOT, trimmed, per-RID packages (Error). They must set:
   * `PublishAot`, `IsAotCompatible`, `EnableTrimAnalyzer`, `EnableAotAnalyzer` and `PublishTrimmed` to `true`
   * `TrimMode` to `full`

@@ -38,6 +38,7 @@ public static class CheckRunner
         IServiceProvider services = Setup(
             warningsAsErrors: warningsAsErrors,
             projects: projects,
+            solutionDirectory: GetSolutionDirectory(solutionFileName),
             frameworkSettings: frameworkSettings,
             projectClassifier: projectClassifier,
             checkConfiguration: checkConfiguration,
@@ -69,6 +70,7 @@ public static class CheckRunner
             IServiceProvider services = Setup(
                 warningsAsErrors: false,
                 projects: [],
+                solutionDirectory: string.Empty,
                 frameworkSettings: frameworkSettings,
                 projectClassifier: projectClassifier,
                 checkConfiguration: new CheckConfiguration(PreReleaseBuild: false, AllowPackageVersionMismatch: false),
@@ -192,9 +194,15 @@ public static class CheckRunner
         }
     }
 
+    private static string GetSolutionDirectory(string solutionFileName)
+    {
+        return Path.GetDirectoryName(Path.GetFullPath(solutionFileName)) ?? string.Empty;
+    }
+
     private static IServiceProvider Setup(
         bool warningsAsErrors,
         IReadOnlyList<SolutionProject> projects,
+        string solutionDirectory,
         IFrameworkSettings frameworkSettings,
         IProjectClassifier projectClassifier,
         ICheckConfiguration checkConfiguration,
@@ -205,7 +213,8 @@ public static class CheckRunner
         IRepositorySettings wrappedRepositorySettings = new RepositorySettings(
             frameworkSettings: frameworkSettings,
             projectClassifier: projectClassifier,
-            projects: projects
+            projects: projects,
+            solutionDirectory: solutionDirectory
         );
 
         TrackingLogger trackingLogger = new(

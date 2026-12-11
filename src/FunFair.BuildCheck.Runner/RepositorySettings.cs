@@ -12,13 +12,17 @@ internal sealed class RepositorySettings : IRepositorySettings
     public RepositorySettings(
         IFrameworkSettings frameworkSettings,
         IProjectClassifier projectClassifier,
-        IReadOnlyList<SolutionProject> projects
+        IReadOnlyList<SolutionProject> projects,
+        string solutionDirectory
     )
     {
         this._frameworkSettings = frameworkSettings;
         this._projectClassifier = projectClassifier;
         this._projects = projects;
+        this.SolutionDirectory = solutionDirectory;
     }
+
+    public string SolutionDirectory { get; }
 
     public bool IsCodeAnalysisSolution => this._projectClassifier.IsCodeAnalysisSolution(this._projects);
 

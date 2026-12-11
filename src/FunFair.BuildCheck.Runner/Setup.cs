@@ -67,6 +67,7 @@ internal static class Setup
             .PackagingSettings()
             .PublishingSettings()
             .AddProjectCheck<EnforceExtendedAnalyzerRulesPolicy>()
+            .AddProjectCheck<ImportedPropsFilesMustExist>()
             .AddProjectCheck<ErrorPolicyWarningAsErrors>()
             .AddProjectCheck<MustHaveAsyncAnalyzerPackage>()
             .AddProjectCheck<MustHaveMeziantouAnalyzerPackage>()
