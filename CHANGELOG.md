@@ -11,11 +11,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Check failing when a props import file (common, unit-tests, detection) is missing on disk - #518
 ### Fixed
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
 - Removed the C# source scan for assembly/module SuppressMessage; checks project settings only - #513
 ### Changed
-- Checked props imports now fail buildcheck when the imported file is missing - #518
 ### Deprecated
 ### Removed
 ### Deployment Changes
