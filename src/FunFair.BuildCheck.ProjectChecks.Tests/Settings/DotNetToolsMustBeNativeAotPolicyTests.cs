@@ -168,10 +168,11 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenNonAotToolRuntimeIdentifiersAreOnlyAnyOnlyPublishAotErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            Without("PublishAot")
-                .Where(p => !StringComparer.Ordinal.Equals(x: p.Key, y: "RuntimeIdentifiers"))
-                .Append(KeyValuePair.Create(key: "RuntimeIdentifiers", value: "any"))
-                .ToDictionary(StringComparer.Ordinal)
+            With(
+                baseline: Without("PublishAot").ToDictionary(StringComparer.Ordinal),
+                name: "RuntimeIdentifiers",
+                value: "any"
+            )
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: ["PublishAot to true"]);
@@ -284,9 +285,11 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectHasOnlySingularRuntimeIdentifierErrorIsLoggedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            Without("RuntimeIdentifiers")
-                .Append(KeyValuePair.Create(key: "RuntimeIdentifier", value: "linux-x64"))
-                .ToDictionary(StringComparer.Ordinal)
+            With(
+                baseline: Without("RuntimeIdentifiers").ToDictionary(StringComparer.Ordinal),
+                name: "RuntimeIdentifier",
+                value: "linux-x64"
+            )
         );
 
         return this.RunCheckAsync(
@@ -407,23 +410,14 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     [Fact]
     public Task WhenToolProjectHasReasonButOptOutFalseRequiredPropertiesAreStillCheckedAsync()
     {
-        ProjectContext project = BuildProjectContext(
-            // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OutputType"] = "Exe",
-                ["PackAsTool"] = "true",
-                ["BuildCheckAllowNonAotTool"] = "false",
-                ["BuildCheckAllowNonAotToolReason"] = "Not actually opted out",
-                ["IsAotCompatible"] = "true",
-                ["EnableTrimAnalyzer"] = "true",
-                ["EnableAotAnalyzer"] = "true",
-                ["PublishTrimmed"] = "true",
-                ["TrimMode"] = "full",
-                ["RuntimeIdentifiers"] = "linux-x64;any",
-                ["ToolPackageRuntimeIdentifiers"] = "$(RuntimeIdentifiers)",
-            }
-        );
+        // Sort order: csproj layout (tool identity, opt-out, AOT settings, runtime identifiers)
+        Dictionary<string, string> properties = new(Without("PublishAot"), StringComparer.Ordinal)
+        {
+            ["BuildCheckAllowNonAotTool"] = "false",
+            ["BuildCheckAllowNonAotToolReason"] = "Not actually opted out",
+        };
+
+        ProjectContext project = BuildProjectContext(properties);
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: ["PublishAot to true"]);
     }
@@ -432,14 +426,11 @@ public sealed class DotNetToolsMustBeNativeAotPolicyTests : TestBase
     public Task WhenToolProjectHasReasonWithoutOptOutRequiredPropertiesAreStillCheckedAsync()
     {
         ProjectContext project = BuildProjectContext(
-            Without("PublishTrimmed")
-                .Append(
-                    KeyValuePair.Create(
-                        key: "BuildCheckAllowNonAotToolReason",
-                        value: "Reason without the opt-out flag"
-                    )
-                )
-                .ToDictionary(StringComparer.Ordinal)
+            With(
+                baseline: Without("PublishTrimmed").ToDictionary(StringComparer.Ordinal),
+                name: "BuildCheckAllowNonAotToolReason",
+                value: "Reason without the opt-out flag"
+            )
         );
 
         return this.RunCheckAsync(project: project, expectedErrorFragments: ["PublishTrimmed to true"]);
