@@ -250,9 +250,8 @@ public sealed class RunnerTests : TestBase
 
             IProjectCheck projectCheck = GetSubstitute<IProjectCheck>();
 
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                buildServiceProvider: services => KeepProjectCheckAndBuild(services, projectCheck)
+            int result = await this.RunCheckAsync(slnxPath, buildServiceProvider: services =>
+                KeepProjectCheckAndBuild(services, projectCheck)
             );
 
             Assert.Equal(expected: 0, actual: result);
