@@ -109,6 +109,7 @@ internal static class Setup
         return services
             .AddProjectCheck<PublishableExesMustHavePublishAotSetPolicy>()
             .AddProjectCheck<MustNotSpecifyBothPublishAotAndPublishReadyToRunPolicy>()
+            .AddProjectCheck<NativeAotProjectsMustImportNativeAotProps>()
             .AddProjectCheck<PublishableExesMustHaveRuntimeIdentifiers>()
             .RegisterPublishingTrivialProjectChecks();
     }
