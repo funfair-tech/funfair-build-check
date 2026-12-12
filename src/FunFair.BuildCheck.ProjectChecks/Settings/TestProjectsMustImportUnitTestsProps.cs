@@ -12,10 +12,15 @@ public sealed class TestProjectsMustImportUnitTestsProps : IProjectCheck
     private const string UNIT_TESTS_PROPS_IMPORT = "$(SolutionDir)UnitTests.props";
 
     private readonly ILogger<TestProjectsMustImportUnitTestsProps> _logger;
+    private readonly string _solutionDirectory;
 
-    public TestProjectsMustImportUnitTestsProps(ILogger<TestProjectsMustImportUnitTestsProps> logger)
+    public TestProjectsMustImportUnitTestsProps(
+        IRepositorySettings repositorySettings,
+        ILogger<TestProjectsMustImportUnitTestsProps> logger
+    )
     {
         this._logger = logger;
+        this._solutionDirectory = repositorySettings.SolutionDirectory;
     }
 
     public ValueTask CheckAsync(ProjectContext project, CancellationToken cancellationToken)
@@ -35,6 +40,23 @@ public sealed class TestProjectsMustImportUnitTestsProps : IProjectCheck
             this._logger.TestProjectShouldImportUnitTestsProps(
                 projectName: project.Name,
                 projectImport: UNIT_TESTS_PROPS_IMPORT
+            );
+
+            return ValueTask.CompletedTask;
+        }
+
+        if (
+            project.IsImportFileMissing(
+                projectImport: UNIT_TESTS_PROPS_IMPORT,
+                solutionDirectory: this._solutionDirectory,
+                out string importFile
+            )
+        )
+        {
+            this._logger.ImportedProjectFileDoesNotExist(
+                projectName: project.Name,
+                projectImport: UNIT_TESTS_PROPS_IMPORT,
+                importFile: importFile
             );
         }
 

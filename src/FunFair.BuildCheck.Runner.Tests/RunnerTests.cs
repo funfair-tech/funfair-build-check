@@ -250,9 +250,8 @@ public sealed class RunnerTests : TestBase
 
             IProjectCheck projectCheck = GetSubstitute<IProjectCheck>();
 
-            int result = await this.RunCheckAsync(
-                slnxPath,
-                buildServiceProvider: services => KeepProjectCheckAndBuild(services, projectCheck)
+            int result = await this.RunCheckAsync(slnxPath, buildServiceProvider: services =>
+                KeepProjectCheckAndBuild(services, projectCheck)
             );
 
             Assert.Equal(expected: 0, actual: result);
@@ -312,7 +311,7 @@ public sealed class RunnerTests : TestBase
 
         IProjectClassifier projectClassifier = GetSubstitute<IProjectClassifier>();
 
-        IRepositorySettings settings = await this.CaptureRepositorySettingsAsync(
+        (IRepositorySettings settings, _) = await this.CaptureRepositorySettingsAsync(
             frameworkSettings: frameworkSettings,
             projectClassifier: projectClassifier
         );
@@ -333,7 +332,18 @@ public sealed class RunnerTests : TestBase
         );
     }
 
-    private async ValueTask<IRepositorySettings> CaptureRepositorySettingsAsync(
+    [Fact]
+    public async Task RepositorySettingsSolutionDirectoryIsTheDirectoryContainingTheSolutionAsync()
+    {
+        (IRepositorySettings settings, string solutionDirectory) = await this.CaptureRepositorySettingsAsync(
+            frameworkSettings: GetSubstitute<IFrameworkSettings>(),
+            projectClassifier: GetSubstitute<IProjectClassifier>()
+        );
+
+        Assert.Equal(expected: Path.GetFullPath(solutionDirectory), actual: settings.SolutionDirectory);
+    }
+
+    private async ValueTask<(IRepositorySettings Settings, string SolutionDirectory)> CaptureRepositorySettingsAsync(
         IFrameworkSettings frameworkSettings,
         IProjectClassifier projectClassifier
     )
@@ -360,7 +370,10 @@ public sealed class RunnerTests : TestBase
                 cancellationToken: this.CancellationToken()
             );
 
-            return capturedSettings ?? throw new InvalidOperationException("Repository settings were not captured");
+            return (
+                capturedSettings ?? throw new InvalidOperationException("Repository settings were not captured"),
+                tempDir
+            );
 
             IServiceProvider CaptureSettingsAndBuild(IServiceCollection services)
             {
