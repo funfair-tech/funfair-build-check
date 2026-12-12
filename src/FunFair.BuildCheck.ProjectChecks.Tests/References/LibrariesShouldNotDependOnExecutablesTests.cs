@@ -79,8 +79,8 @@ public sealed class LibrariesShouldNotDependOnExecutablesTests : TestBase
                 contents: "<Project Sdk=\"Microsoft.NET.Sdk\" />",
                 cancellationToken: this.CancellationToken()
             );
-            string folder =
-                Path.GetDirectoryName(tempFile) ?? throw new InvalidOperationException("Directory name is null");
+            string folder = Path.GetDirectoryName(tempFile)
+                ?? throw new InvalidOperationException("Directory name is null");
             string fileName = Path.GetFileName(tempFile);
 
             XmlDocument doc = new();
@@ -125,8 +125,8 @@ public sealed class LibrariesShouldNotDependOnExecutablesTests : TestBase
                 contents: "<Project Sdk=\"Microsoft.NET.Sdk\" />",
                 cancellationToken: this.CancellationToken()
             );
-            string folder =
-                Path.GetDirectoryName(tempFile) ?? throw new InvalidOperationException("Directory name is null");
+            string folder = Path.GetDirectoryName(tempFile)
+                ?? throw new InvalidOperationException("Directory name is null");
             string fileName = Path.GetFileName(tempFile);
 
             XmlDocument doc = new();
