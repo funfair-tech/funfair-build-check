@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 - Check failing when a props import file (common, unit-tests, detection) is missing on disk - #518
+- Check that projects with PublishAot=true import NativeAot.props - #517
 ### Fixed
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
 - Removed the C# source scan for assembly/module SuppressMessage; checks project settings only - #513
