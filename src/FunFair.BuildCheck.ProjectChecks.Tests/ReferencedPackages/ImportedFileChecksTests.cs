@@ -46,12 +46,10 @@ public sealed class ImportedFileChecksTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunNoWarnAsync(repo);
 
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.Message.Contains(value: file, StringComparison.Ordinal)
-                && e.Message.Contains(value: "CS0649", StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.Message.Contains(value: file, StringComparison.Ordinal)
+            && e.Message.Contains(value: "CS0649", StringComparison.Ordinal)
         );
     }
 
@@ -66,9 +64,8 @@ public sealed class ImportedFileChecksTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunNoWarnAsync(repo);
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
         );
     }
 
@@ -116,9 +113,8 @@ public sealed class ImportedFileChecksTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunNoWarnAsync(repo);
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
         );
     }
 
@@ -138,9 +134,8 @@ public sealed class ImportedFileChecksTests : TestBase
             cancellationToken: this.CancellationToken()
         );
 
-        Assert.Contains(
-            logger.Entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
+        Assert.Contains(logger.Entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
         );
     }
 
@@ -207,12 +202,10 @@ public sealed class ImportedFileChecksTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunNoWarnAsync(repo);
 
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.Message.Contains(value: file, StringComparison.Ordinal)
-                && e.Message.Contains(value: "WarningsNotAsErrors", StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.Message.Contains(value: file, StringComparison.Ordinal)
+            && e.Message.Contains(value: "WarningsNotAsErrors", StringComparison.Ordinal)
         );
     }
 
@@ -274,9 +267,8 @@ public sealed class ImportedFileChecksTests : TestBase
             csproj: "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup>" + property + "</PropertyGroup></Project>"
         );
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: expected, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: expected, StringComparison.Ordinal)
         );
     }
 
@@ -293,9 +285,8 @@ public sealed class ImportedFileChecksTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunAnalyzersAsync(repo: repo, csproj: EmptyProject);
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
         );
     }
 
@@ -320,19 +311,15 @@ public sealed class ImportedFileChecksTests : TestBase
             csproj: "<Project Sdk=\"Microsoft.NET.Sdk\">" + body + "</Project>"
         );
 
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.Message.Contains(value: file, StringComparison.Ordinal)
-                && e.Message.Contains(value: expected, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.Message.Contains(value: file, StringComparison.Ordinal)
+            && e.Message.Contains(value: expected, StringComparison.Ordinal)
         );
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.Message.Contains(value: "Test.csproj", StringComparison.Ordinal)
-                && e.Message.Contains(value: expected, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.Message.Contains(value: "Test.csproj", StringComparison.Ordinal)
+            && e.Message.Contains(value: expected, StringComparison.Ordinal)
         );
     }
 
@@ -385,12 +372,10 @@ public sealed class ImportedFileChecksTests : TestBase
             requiredValue: required
         );
 
-        Assert.Contains(
-            entries,
-            e =>
-                e.Level == LogLevel.Error
-                && e.Message.Contains(value: file, StringComparison.Ordinal)
-                && e.Message.Contains(value: propertyName, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error
+            && e.Message.Contains(value: file, StringComparison.Ordinal)
+            && e.Message.Contains(value: propertyName, StringComparison.Ordinal)
         );
     }
 
@@ -427,9 +412,8 @@ public sealed class ImportedFileChecksTests : TestBase
             requiredValue: null
         );
 
-        Assert.Contains(
-            entries,
-            e => e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
+        Assert.Contains(entries, e =>
+            e.Level == LogLevel.Error && e.Message.Contains(value: file, StringComparison.Ordinal)
         );
     }
 

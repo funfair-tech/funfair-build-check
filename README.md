@@ -26,12 +26,18 @@ buildcheck -Solution D:\Source\Solution.slnx [-WarningAsErrors true|false] [-Pre
 * Dotnet tool projects (`PackAsTool` set to `true`) must ship as native AOT, trimmed, per-RID packages (Error). They must set:
   * `PublishAot`, `IsAotCompatible`, `EnableTrimAnalyzer`, `EnableAotAnalyzer` and `PublishTrimmed` to `true`
   * `TrimMode` to `full`
-  * `ToolPackageRuntimeIdentifiers` or `RuntimeIdentifiers` to a non-empty list of runtime identifiers
+  * `ToolPackageRuntimeIdentifiers` to exactly `$(RuntimeIdentifiers)`, so the tool packages are built from the
+    project's own runtime identifiers
+  * `RuntimeIdentifiers` to a list that contains `any`, which produces a framework-dependent fallback package for
+    platforms with no native package
+  * `RuntimeIdentifiers` to also contain at least one platform runtime identifier besides `any` when `PublishAot` is
+    `true` (for example `linux-x64;any`), as otherwise no native package is produced
   * `IsTrimmable` must not be `false`
 
   A tool that cannot be published as native AOT (for example one built on Roslyn) can opt out by setting
   `BuildCheckAllowNonAotTool` to `true` together with a non-empty `BuildCheckAllowNonAotToolReason` explaining why;
-  the opt-out without a reason is an error.
+  the opt-out without a reason is an error. The opt-out only lifts the native AOT and trimming rules: the
+  `ToolPackageRuntimeIdentifiers` and `RuntimeIdentifiers` rules still apply.
 
 ## Build Status
 
