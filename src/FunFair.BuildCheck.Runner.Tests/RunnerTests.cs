@@ -499,29 +499,22 @@ public sealed class RunnerTests : TestBase
 
     private static IServiceProvider KeepDeprecatedPackageChecksAndBuild(IServiceCollection services)
     {
-        ServiceDescriptor[] registeredChecks =
-        [
-            .. services.Where(s =>
-                s.ImplementationType == typeof(MustNotReferenceSecurityCodeScan)
-                || s.ImplementationType == typeof(MustNotReferenceSourceLinkPackages)
-            ),
-        ];
-
-        RemoveChecks(services);
-
-        foreach (ServiceDescriptor descriptor in registeredChecks)
-        {
-            services.Add(descriptor);
-        }
+        RemoveChecks(services, keep: s =>
+            s.ImplementationType == typeof(MustNotReferenceSecurityCodeScan)
+            || s.ImplementationType == typeof(MustNotReferenceSourceLinkPackages)
+        );
 
         return services.BuildServiceProvider();
     }
 
-    private static void RemoveChecks(IServiceCollection services)
+    private static void RemoveChecks(IServiceCollection services, Func<ServiceDescriptor, bool>? keep = null)
     {
         ServiceDescriptor[] toRemove =
         [
-            .. services.Where(s => s.ServiceType == typeof(ISolutionCheck) || s.ServiceType == typeof(IProjectCheck)),
+            .. services.Where(s =>
+                (s.ServiceType == typeof(ISolutionCheck) || s.ServiceType == typeof(IProjectCheck))
+                && keep?.Invoke(s) != true
+            ),
         ];
 
         foreach (ServiceDescriptor descriptor in toRemove)
