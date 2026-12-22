@@ -18,8 +18,10 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Changed
 - Check now fails when SecurityCodeScan.VS2019 or a SourceLink package is referenced - #526
 - No longer requires SecurityCodeScan.VS2019 or a SourceLink package - #526
+- buildcheck tool package now targets linux-x64 native AOT plus framework-dependent 'any' fallback
 ### Deprecated
 ### Removed
+- Native win, osx and linux-arm64 buildcheck tool packages
 ### Deployment Changes
 
 <!--
