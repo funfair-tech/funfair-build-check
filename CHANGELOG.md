@@ -16,7 +16,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Restored the coverage exclusion for ConsoleAppFramework generated sources
 - Removed the C# source scan for assembly/module SuppressMessage; checks project settings only - #513
 ### Changed
-- TBD - to be finalized after review
+- Check now fails when SecurityCodeScan.VS2019 or a SourceLink package is referenced - #526
+- No longer requires SecurityCodeScan.VS2019 or a SourceLink package - #526
 ### Deprecated
 ### Removed
 ### Deployment Changes
