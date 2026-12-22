@@ -19,6 +19,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Changed
 - Dependencies - Updated xunit.v3.aot.mtp-v2 to 4.0.4, xunit.analyzers to 2.4.0 (NU1603 fix)
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.13.0 (18.12.0 missing from feed, NU1603)
+- FunFair.BuildCheck project imports NativeAot.props so it passes its own PublishAot check - #517
 ### Deprecated
 ### Removed
 ### Deployment Changes
