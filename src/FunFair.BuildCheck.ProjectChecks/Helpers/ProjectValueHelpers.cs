@@ -103,7 +103,7 @@ internal static class ProjectValueHelpers
         return project.ReferencedPackageElements(logger).Select(p => p.Id);
     }
 
-    public static bool ReferencesAnyOfPackages(
+    private static bool ReferencesAnyOfPackages(
         in this ProjectContext project,
         IReadOnlyList<string> packages,
         ILogger logger
