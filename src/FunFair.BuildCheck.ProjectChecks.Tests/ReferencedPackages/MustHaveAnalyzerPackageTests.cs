@@ -461,44 +461,6 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
     }
 
     // ──────────────────────────────────────────────────────────────
-    // MustHaveSecurityCodeScanAnalyzerPackage  (packageId: "SecurityCodeScan.VS2019")
-    // ──────────────────────────────────────────────────────────────
-
-    [Fact]
-    public async Task WhenMustHaveSecurityCodeScanAnalyzerPackagePackageIsPresentWithCorrectAttributesNoErrorIsLoggedAsync()
-    {
-        XmlDocument doc = new();
-        doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SecurityCodeScan.VS2019\" Version=\"5.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime\" /></ItemGroup></Project>"
-        );
-        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
-
-        CapturingLogger<MustHaveSecurityCodeScanAnalyzerPackage> logger = new();
-        MustHaveSecurityCodeScanAnalyzerPackage check = new(logger: logger);
-
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
-    }
-
-    [Fact]
-    public async Task WhenMustHaveSecurityCodeScanAnalyzerPackagePackageIsMissingErrorIsLoggedAsync()
-    {
-        XmlDocument doc = new();
-        doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SomeOtherPackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
-        );
-        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
-
-        CapturingLogger<MustHaveSecurityCodeScanAnalyzerPackage> logger = new();
-        MustHaveSecurityCodeScanAnalyzerPackage check = new(logger: logger);
-
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
-    }
-
-    // ──────────────────────────────────────────────────────────────
     // MustHaveSmartAnalyzerPackage  (packageId: "SmartAnalyzers.CSharpExtensions.Annotations")
     // ──────────────────────────────────────────────────────────────
 
