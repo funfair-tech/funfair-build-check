@@ -411,8 +411,7 @@ public sealed class RunnerTests : TestBase
         yield return
         [
             (Action<IProjectClassifier>)(
-                projectClassifier =>
-                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
+                projectClassifier => MockProjectClassifierIsUnitTestBase(projectClassifier, isUnitTestBase: true)
             ),
         ];
     }
@@ -458,7 +457,7 @@ public sealed class RunnerTests : TestBase
             int result = await this.RunCheckAsync(
                 slnxPath,
                 configureProjectClassifier: projectClassifier =>
-                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(isUnitTestBase),
+                    MockProjectClassifierIsUnitTestBase(projectClassifier, isUnitTestBase: isUnitTestBase),
                 buildServiceProvider: KeepDeprecatedPackageChecksAndBuild
             );
 
@@ -468,6 +467,11 @@ public sealed class RunnerTests : TestBase
         {
             Directory.Delete(tempDir, recursive: true);
         }
+    }
+
+    private static void MockProjectClassifierIsUnitTestBase(IProjectClassifier projectClassifier, bool isUnitTestBase)
+    {
+        projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(isUnitTestBase);
     }
 
     private static IServiceProvider StripChecksAndBuild(IServiceCollection services)
