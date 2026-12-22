@@ -44,12 +44,13 @@
     <PublishTrimmed>true</PublishTrimmed>
     <RepositoryUrl>https://github.com/funfair-tech/funfair-build-check</RepositoryUrl>
     <RunAOTCompilation>false</RunAOTCompilation>
-    <RuntimeIdentifiers>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>linux-x64;any</RuntimeIdentifiers>
     <StripSymbols>true</StripSymbols>
     <TargetFramework>net11.0</TargetFramework>
     <TieredCompilation>true</TieredCompilation>
     <TieredPGO>true</TieredPGO>
     <ToolCommandName>buildcheck</ToolCommandName>
+    <ToolPackageRuntimeIdentifiers>$(RuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
     <TreatSpecificWarningsAsErrors />
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <TrimMode>full</TrimMode>
@@ -67,6 +68,7 @@
     <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --nowarn IL2121</_ExtraTrimmerArgs>
   </PropertyGroup>
   <Import Project="$(SolutionDir)FunFair.props" Condition="Exists('$(SolutionDir)FunFair.props')" />
+  <Import Project="$(SolutionDir)NativeAot.props" Condition="Exists('$(SolutionDir)NativeAot.props')" />
   <ItemGroup>
     <!-- error NU1903: Warning As Error: Package 'System.Private.Uri' 4.3.0 has a known high severity vulnerability -->
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-5f2m-466j-3848" />
