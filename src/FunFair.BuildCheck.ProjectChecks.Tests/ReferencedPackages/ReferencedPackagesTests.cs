@@ -437,34 +437,16 @@ public sealed class ReferencedPackagesTests : TestBase
         Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
     }
 
-    [Fact]
-    public async Task WhenMustNotReferenceSecurityCodeScanProjectHasPackageErrorIsLoggedAsync()
+    [Theory]
+    [InlineData("")]
+    [InlineData("<PackageReference Include=\"xunit.v3\" Version=\"3.0.0\" />")]
+    public async Task WhenMustNotReferenceSecurityCodeScanProjectHasPackageErrorIsLoggedAsync(
+        string otherPackageReference
+    )
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SecurityCodeScan.VS2019\" Version=\"1.0.0\" /></ItemGroup></Project>"
-        );
-        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
-
-        CapturingLogger<MustNotReferenceSecurityCodeScan> logger = new();
-        MustNotReferenceSecurityCodeScan check = new(logger: logger);
-
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        CapturedLogEntry entry = Assert.Single(logger.Entries);
-        Assert.Equal(expected: LogLevel.Error, actual: entry.Level);
-        Assert.Equal(
-            expected: "Test.csproj: References obsoleted package SecurityCodeScan.VS2019 using NuGet. SecurityCodeScan is deprecated",
-            actual: entry.Message
-        );
-    }
-
-    [Fact]
-    public async Task WhenMustNotReferenceSecurityCodeScanTestProjectHasPackageErrorIsLoggedAsync()
-    {
-        XmlDocument doc = new();
-        doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3\" Version=\"3.0.0\" /><PackageReference Include=\"SecurityCodeScan.VS2019\" Version=\"1.0.0\" /></ItemGroup></Project>"
+            $"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>{otherPackageReference}<PackageReference Include=\"SecurityCodeScan.VS2019\" Version=\"1.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
@@ -503,37 +485,18 @@ public sealed class ReferencedPackagesTests : TestBase
     }
 
     [Theory]
-    [InlineData("Microsoft.SourceLink.GitHub")]
-    [InlineData("SourceLink.Create.CommandLine")]
-    public async Task WhenMustNotReferenceSourceLinkPackagesProjectHasPackageErrorIsLoggedAsync(string packageId)
+    [InlineData("Microsoft.SourceLink.GitHub", "")]
+    [InlineData("Microsoft.SourceLink.GitHub", "<PackageReference Include=\"xunit.v3\" Version=\"3.0.0\" />")]
+    [InlineData("SourceLink.Create.CommandLine", "")]
+    [InlineData("SourceLink.Create.CommandLine", "<PackageReference Include=\"xunit.v3\" Version=\"3.0.0\" />")]
+    public async Task WhenMustNotReferenceSourceLinkPackagesProjectHasPackageErrorIsLoggedAsync(
+        string packageId,
+        string otherPackageReference
+    )
     {
         XmlDocument doc = new();
         doc.LoadXml(
-            $"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"{packageId}\" Version=\"1.0.0\" /></ItemGroup></Project>"
-        );
-        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
-
-        CapturingLogger<MustNotReferenceSourceLinkPackages> logger = new();
-        MustNotReferenceSourceLinkPackages check = new(logger: logger);
-
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        CapturedLogEntry entry = Assert.Single(logger.Entries);
-        Assert.Equal(expected: LogLevel.Error, actual: entry.Level);
-        Assert.Equal(
-            expected: $"Test.csproj: References obsoleted package {packageId} using NuGet. The .NET SDK includes SourceLink from .NET 8",
-            actual: entry.Message
-        );
-    }
-
-    [Theory]
-    [InlineData("Microsoft.SourceLink.GitHub")]
-    [InlineData("SourceLink.Create.CommandLine")]
-    public async Task WhenMustNotReferenceSourceLinkPackagesTestProjectHasPackageErrorIsLoggedAsync(string packageId)
-    {
-        XmlDocument doc = new();
-        doc.LoadXml(
-            $"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"xunit.v3\" Version=\"3.0.0\" /><PackageReference Include=\"{packageId}\" Version=\"1.0.0\" /></ItemGroup></Project>"
+            $"<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>{otherPackageReference}<PackageReference Include=\"{packageId}\" Version=\"1.0.0\" /></ItemGroup></Project>"
         );
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
