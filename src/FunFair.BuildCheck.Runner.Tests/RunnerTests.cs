@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
+using FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 using FunFair.BuildCheck.Runner.Services;
 using FunFair.BuildCheck.Runner.Tests.Helpers;
 using FunFair.Test.Common;
@@ -410,8 +411,7 @@ public sealed class RunnerTests : TestBase
         yield return
         [
             (Action<IProjectClassifier>)(
-                projectClassifier =>
-                    projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(true)
+                projectClassifier => MockProjectClassifierIsUnitTestBase(projectClassifier, isUnitTestBase: true)
             ),
         ];
     }
@@ -423,6 +423,55 @@ public sealed class RunnerTests : TestBase
         int result = await this.RunEmptySlnxCheckAsync(configureProjectClassifier: configureProjectClassifier);
 
         Assert.Equal(expected: 0, actual: result);
+    }
+
+    [Theory]
+    [InlineData("Microsoft.SourceLink.GitHub", false)]
+    [InlineData("Microsoft.SourceLink.GitHub", true)]
+    [InlineData("SecurityCodeScan.VS2019", false)]
+    [InlineData("SecurityCodeScan.VS2019", true)]
+    [InlineData("SourceLink.Create.CommandLine", false)]
+    [InlineData("SourceLink.Create.CommandLine", true)]
+    public async Task CheckAsyncReportsDeprecatedPackageWhetherOrNotUnitTestBaseAsync(
+        string packageId,
+        bool isUnitTestBase
+    )
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            string slnxPath = Path.Combine(tempDir, "test.slnx");
+            await File.WriteAllTextAsync(
+                slnxPath,
+                "<Solution><Project Path=\"Proj.csproj\" /></Solution>",
+                this.CancellationToken()
+            );
+            await File.WriteAllTextAsync(
+                Path.Combine(tempDir, "Proj.csproj"),
+                $"<Project><ItemGroup><PackageReference Include=\"{packageId}\" Version=\"1.0.0\" /></ItemGroup></Project>",
+                this.CancellationToken()
+            );
+
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: projectClassifier =>
+                    MockProjectClassifierIsUnitTestBase(projectClassifier, isUnitTestBase: isUnitTestBase),
+                buildServiceProvider: KeepDeprecatedPackageChecksAndBuild
+            );
+
+            Assert.Equal(expected: 1, actual: result);
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    private static void MockProjectClassifierIsUnitTestBase(IProjectClassifier projectClassifier, bool isUnitTestBase)
+    {
+        projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(isUnitTestBase);
     }
 
     private static IServiceProvider StripChecksAndBuild(IServiceCollection services)
@@ -448,11 +497,24 @@ public sealed class RunnerTests : TestBase
         return services.BuildServiceProvider();
     }
 
-    private static void RemoveChecks(IServiceCollection services)
+    private static IServiceProvider KeepDeprecatedPackageChecksAndBuild(IServiceCollection services)
+    {
+        RemoveChecks(services, keep: s =>
+            s.ImplementationType == typeof(MustNotReferenceSecurityCodeScan)
+            || s.ImplementationType == typeof(MustNotReferenceSourceLinkPackages)
+        );
+
+        return services.BuildServiceProvider();
+    }
+
+    private static void RemoveChecks(IServiceCollection services, Func<ServiceDescriptor, bool>? keep = null)
     {
         ServiceDescriptor[] toRemove =
         [
-            .. services.Where(s => s.ServiceType == typeof(ISolutionCheck) || s.ServiceType == typeof(IProjectCheck)),
+            .. services.Where(s =>
+                (s.ServiceType == typeof(ISolutionCheck) || s.ServiceType == typeof(IProjectCheck))
+                && keep?.Invoke(s) != true
+            ),
         ];
 
         foreach (ServiceDescriptor descriptor in toRemove)

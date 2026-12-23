@@ -21,8 +21,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Dependencies - Updated xunit.v3.aot.mtp-v2 to 4.0.4, xunit.analyzers to 2.4.0 (NU1603 fix)
 - Dependencies - Updated Microsoft.NET.Test.Sdk to 18.13.0 (18.12.0 missing from feed, NU1603)
 - FunFair.BuildCheck project imports NativeAot.props so it passes its own PublishAot check - #517
+- Check now fails when SecurityCodeScan.VS2019 or a SourceLink package is referenced - #526
+- No longer requires SecurityCodeScan.VS2019 or a SourceLink package - #526
 ### Deprecated
 ### Removed
+- Native win, osx and linux-arm64 buildcheck tool packages
 ### Deployment Changes
 
 <!--
