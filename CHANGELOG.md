@@ -11,6 +11,18 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+### Fixed
+### Changed
+### Deprecated
+### Removed
+### Deployment Changes
+
+<!--
+Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
+-->
+
+## [474.2.24] - 2026-12-23
+### Added
 - Check failing when a props import file (common, unit-tests, detection) is missing on disk - #518
 - Check that projects with PublishAot=true import NativeAot.props - #517
 ### Fixed
@@ -23,14 +35,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - FunFair.BuildCheck project imports NativeAot.props so it passes its own PublishAot check - #517
 - Check now fails when SecurityCodeScan.VS2019 or a SourceLink package is referenced - #526
 - No longer requires SecurityCodeScan.VS2019 or a SourceLink package - #526
-### Deprecated
 ### Removed
 - Native win, osx and linux-arm64 buildcheck tool packages
-### Deployment Changes
-
-<!--
-Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
--->
 
 ## [474.2.23] - 2026-12-10
 ### Added
