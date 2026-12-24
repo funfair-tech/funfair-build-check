@@ -12,8 +12,9 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
-- Require Credfeto.Enumeration.Source.Generation in every repository except its own
+- MustHaveEnumSourceGeneratorAnalyzerPackage check is now always required
 ### Changed
+- Renamed IRepositorySettings/IProjectClassifier member to IsEnumSourceGeneratorSolution (breaking)
 ### Deprecated
 ### Removed
 - Removed deprecated ErikEJ.DacFX.TSQLSmellSCA from the include-assets overrides
