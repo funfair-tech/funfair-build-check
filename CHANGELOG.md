@@ -13,8 +13,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 ### Changed
+- DotNetToolsMustBeNativeAotPolicy now enforces ToolPackageRuntimeIdentifiers and the 'any' RID
+- buildcheck tool package now targets linux-x64 native AOT plus framework-dependent 'any' fallback
 ### Deprecated
 ### Removed
+- Native win, osx and linux-arm64 buildcheck tool packages
 ### Deployment Changes
 
 <!--

@@ -35,9 +35,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "OutputType")
         );
     }
 
@@ -71,9 +70,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "OutputType")
         );
     }
 
@@ -92,9 +90,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "OutputType")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "OutputType")
         );
     }
 
@@ -240,9 +237,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
         );
     }
 
@@ -260,9 +256,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
         );
     }
 
@@ -279,9 +274,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
         );
     }
 
@@ -300,9 +294,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterUnitTestTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "UseMicrosoftTestingPlatformRunner")
         );
     }
 
@@ -445,9 +438,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
         );
     }
 
@@ -462,9 +454,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
         );
     }
 
@@ -479,9 +470,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "JsonSerializerIsReflectionEnabledByDefault")
         );
     }
 
@@ -499,10 +489,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e =>
-                IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
         );
     }
 
@@ -517,10 +505,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e =>
-                IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "EnableMicrosoftExtensionsConfigurationBinderSourceGenerator")
         );
     }
 
@@ -540,9 +526,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -557,9 +542,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -574,9 +558,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -591,9 +574,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -608,9 +590,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -625,9 +606,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableConfigurationBindingGenerator")
         );
     }
 
@@ -650,9 +630,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPackagingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
         );
     }
 
@@ -687,9 +666,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPackagingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnablePackageValidation")
         );
     }
 
@@ -709,9 +687,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "GenerateSBOM")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "GenerateSBOM")
         );
     }
 
@@ -740,9 +717,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "GenerateSBOM")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "GenerateSBOM")
         );
     }
 
@@ -765,9 +741,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPackagingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IncludeSymbols")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IncludeSymbols")
         );
     }
 
@@ -802,9 +777,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPackagingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IncludeSymbols")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IncludeSymbols")
         );
     }
 
@@ -824,9 +798,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "OptimizationPreference")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "OptimizationPreference")
         );
     }
 
@@ -855,9 +828,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "OptimizationPreference")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "OptimizationPreference")
         );
     }
 
@@ -877,9 +849,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "TieredCompilation")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "TieredCompilation")
         );
     }
 
@@ -908,9 +879,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "TieredCompilation")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "TieredCompilation")
         );
     }
 
@@ -933,10 +903,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e =>
-                IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
         );
     }
 
@@ -954,9 +922,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
         );
     }
 
@@ -974,10 +941,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e =>
-                IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "ValidateExecutableReferencesMatchSelfContained")
         );
     }
 
@@ -1003,9 +968,8 @@ public sealed class CanCheckOverrideTests : TestBase
             repositorySettings: repositorySettings
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "Nullable")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "Nullable")
         );
     }
 
@@ -1042,9 +1006,8 @@ public sealed class CanCheckOverrideTests : TestBase
             repositorySettings: repositorySettings
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "Nullable")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "Nullable")
         );
     }
 
@@ -1067,9 +1030,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
         );
     }
 
@@ -1104,9 +1066,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterPublishingTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "EnableRequestDelegateGenerator")
         );
     }
 
@@ -1126,9 +1087,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestProject")
         );
     }
 
@@ -1157,9 +1117,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestProject")
         );
     }
 
@@ -1174,9 +1133,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestProject")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestProject")
         );
     }
 
@@ -1196,9 +1154,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
         );
     }
 
@@ -1213,9 +1170,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.Contains(
-            entries,
-            static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        Assert.Contains(entries, static e =>
+            IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
         );
     }
 
@@ -1230,9 +1186,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
         );
     }
 
@@ -1247,9 +1202,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "TestingPlatformDotnetTestSupport")
         );
     }
 
@@ -1269,9 +1223,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
         );
     }
 
@@ -1300,9 +1253,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
         );
     }
 
@@ -1317,9 +1269,8 @@ public sealed class CanCheckOverrideTests : TestBase
 
         IReadOnlyList<CapturedLogEntry> entries = await this.RunRegisteredGeneralChecksAsync(project);
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "IsTestingPlatformApplication")
         );
     }
 
@@ -1384,9 +1335,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterStaticCodeAnalysisTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
         );
     }
 
@@ -1404,9 +1354,8 @@ public sealed class CanCheckOverrideTests : TestBase
             register: static services => services.RegisterStaticCodeAnalysisTrivialProjectChecks()
         );
 
-        Assert.DoesNotContain(
-            collection: entries,
-            filter: static e => IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
+        Assert.DoesNotContain(collection: entries, filter: static e =>
+            IsPropertyError(entry: e, propertyName: "SuppressTrimAnalysisWarnings")
         );
     }
 
@@ -1440,9 +1389,8 @@ public sealed class CanCheckOverrideTests : TestBase
         IRepositorySettings repositorySettings
     )
     {
-        return this.RunRegisteredChecksAsync(
-            project: project,
-            register: services => services.RegisterGeneralTrivialProjectChecks(repositorySettings)
+        return this.RunRegisteredChecksAsync(project: project, register: services =>
+            services.RegisterGeneralTrivialProjectChecks(repositorySettings)
         );
     }
 

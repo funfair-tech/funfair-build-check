@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FunFair.BuildCheck.Interfaces;
@@ -14,7 +15,11 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
 {
     private const string ALLOW_NON_AOT_TOOL = "BuildCheckAllowNonAotTool";
     private const string ALLOW_NON_AOT_TOOL_REASON = "BuildCheckAllowNonAotToolReason";
+    private const string ANY_RUNTIME_IDENTIFIER = "any";
+    private const string TOOL_PACKAGE_RUNTIME_IDENTIFIERS = "ToolPackageRuntimeIdentifiers";
+    private const string TOOL_PACKAGE_RUNTIME_IDENTIFIERS_VALUE = "$(RuntimeIdentifiers)";
 
+    // Sort order: report order (AOT publishing and compatibility, then analyzers, then trimming)
     private static readonly IReadOnlyList<RequiredProperty> RequiredProperties =
     [
         new(Name: "PublishAot", Value: "true"),
@@ -39,7 +44,10 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
             return ValueTask.CompletedTask;
         }
 
-        if (IsOptOutRequested(project))
+        this.CheckToolPackageRuntimeIdentifiers(project);
+        this.CheckRuntimeIdentifiers(project);
+
+        if (IsPropertyTrue(project: project, name: ALLOW_NON_AOT_TOOL))
         {
             if (project.HasProperty(ALLOW_NON_AOT_TOOL_REASON))
             {
@@ -55,14 +63,13 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
 
         this.CheckRequiredProperties(project);
         this.CheckIsTrimmable(project);
-        this.CheckRuntimeIdentifiers(project);
 
         return ValueTask.CompletedTask;
     }
 
-    private static bool IsOptOutRequested(in ProjectContext project)
+    private static bool IsPropertyTrue(in ProjectContext project, string name)
     {
-        return StringComparer.OrdinalIgnoreCase.Equals(x: project.GetProperty(ALLOW_NON_AOT_TOOL), y: "true");
+        return StringComparer.OrdinalIgnoreCase.Equals(x: project.GetProperty(name), y: "true");
     }
 
     private void CheckRequiredProperties(in ProjectContext project)
@@ -90,14 +97,42 @@ public sealed class DotNetToolsMustBeNativeAotPolicy : IProjectCheck
         }
     }
 
-    // Matches the SDK's own _UserSpecifiedToolPackageRids computation in
-    // Microsoft.NET.PackTool.targets: only ToolPackageRuntimeIdentifiers, falling back to
-    // RuntimeIdentifiers, produces per-RID native tool packages; the singular RuntimeIdentifier does not.
+    private void CheckToolPackageRuntimeIdentifiers(in ProjectContext project)
+    {
+        string? value = project.GetProperty(TOOL_PACKAGE_RUNTIME_IDENTIFIERS);
+
+        if (!StringComparer.OrdinalIgnoreCase.Equals(x: value?.Trim(), y: TOOL_PACKAGE_RUNTIME_IDENTIFIERS_VALUE))
+        {
+            this._logger.MustSetToolPackageRuntimeIdentifiersFromRuntimeIdentifiers(
+                projectName: project.Name,
+                requiredValue: TOOL_PACKAGE_RUNTIME_IDENTIFIERS_VALUE
+            );
+        }
+    }
+
+    // The any RID makes the SDK produce a framework-dependent fallback package for platforms that have no
+    // native package; a native AOT tool also needs at least one platform RID or no native package is produced.
     private void CheckRuntimeIdentifiers(in ProjectContext project)
     {
-        if (!project.HasProperty("ToolPackageRuntimeIdentifiers") && !project.HasProperty("RuntimeIdentifiers"))
+        IReadOnlyList<string> runtimeIdentifiers = ProjectValueHelpers.SplitList(project.GetRuntimeIdentifiers());
+
+        if (!runtimeIdentifiers.Contains(value: ANY_RUNTIME_IDENTIFIER, comparer: StringComparer.OrdinalIgnoreCase))
         {
-            this._logger.MustSpecifyToolPackageRuntimeIdentifiers(project.Name);
+            this._logger.RuntimeIdentifiersMustIncludeAny(
+                projectName: project.Name,
+                anyRuntimeIdentifier: ANY_RUNTIME_IDENTIFIER
+            );
+        }
+
+        if (
+            IsPropertyTrue(project: project, name: "PublishAot")
+            && runtimeIdentifiers.All(rid => StringComparer.OrdinalIgnoreCase.Equals(x: rid, y: ANY_RUNTIME_IDENTIFIER))
+        )
+        {
+            this._logger.NativeAotToolMustListPlatformRuntimeIdentifier(
+                projectName: project.Name,
+                anyRuntimeIdentifier: ANY_RUNTIME_IDENTIFIER
+            );
         }
     }
 

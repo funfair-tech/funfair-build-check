@@ -92,9 +92,8 @@ public sealed class FeaturesPolicyTests : TestBase
         );
 
         Assert.Equal(expected: 2, actual: logger.Entries.Count);
-        Assert.All(
-            collection: logger.Entries,
-            action: e => Assert.Equal(expected: MISSING_REQUIRED_FEATURE, actual: e.EventId.Id)
+        Assert.All(collection: logger.Entries, action: e =>
+            Assert.Equal(expected: MISSING_REQUIRED_FEATURE, actual: e.EventId.Id)
         );
     }
 
@@ -108,9 +107,8 @@ public sealed class FeaturesPolicyTests : TestBase
         );
 
         Assert.Equal(expected: 2, actual: logger.Entries.Count);
-        Assert.All(
-            collection: logger.Entries,
-            action: e => Assert.Equal(expected: RUNTIME_ASYNC_REQUIRES_NET11, actual: e.EventId.Id)
+        Assert.All(collection: logger.Entries, action: e =>
+            Assert.Equal(expected: RUNTIME_ASYNC_REQUIRES_NET11, actual: e.EventId.Id)
         );
     }
 
