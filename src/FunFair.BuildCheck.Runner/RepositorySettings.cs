@@ -44,6 +44,5 @@ internal sealed class RepositorySettings : IRepositorySettings
 
     public bool XmlDocumentationRequired => this._frameworkSettings.XmlDocumentationRequired;
 
-    public bool MustHaveEnumSourceGeneratorAnalyzerPackage =>
-        this._projectClassifier.MustHaveEnumSourceGeneratorAnalyzerPackage(this._projects);
+    public bool IsEnumSourceGeneratorSolution => this._projectClassifier.IsEnumSourceGeneratorSolution(this._projects);
 }
