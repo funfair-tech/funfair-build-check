@@ -12,6 +12,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Security
 ### Added
 ### Fixed
+- Require Credfeto.Enumeration.Source.Generation in every repository except its own
 ### Changed
 ### Deprecated
 ### Removed
