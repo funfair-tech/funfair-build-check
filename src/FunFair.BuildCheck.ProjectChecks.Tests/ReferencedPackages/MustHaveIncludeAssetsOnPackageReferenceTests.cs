@@ -60,9 +60,6 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
         "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildTransitive\" />"
     )]
     [InlineData(
-        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"runtime;build;native;contentfiles;analyzers;buildTransitive\" />"
-    )]
-    [InlineData(
         "<PackageReference Include=\"BenchmarkDotNet\" Version=\"0.16.0\" IncludeAssets=\"compile;runtime;buildTransitive\" />"
     )]
     [InlineData(
@@ -180,13 +177,10 @@ public sealed class MustHaveIncludeAssetsOnPackageReferenceTests : TestBase
     // "compile;runtime" is the wrong value for Serilog; it also needs "build;buildTransitive" to
     // keep its NativeAOT trim-safety fix (serilog/serilog#2194) wired in.
     [InlineData("<PackageReference Include=\"Serilog\" Version=\"4.2.0\" IncludeAssets=\"compile;runtime\" />")]
-    // "compile;runtime" is the wrong value for the DacPac analyzer packages; they need
-    // "runtime;build;native;contentfiles;analyzers;buildtransitive" to keep their SQL analyzers active.
+    // "compile;runtime" is the wrong value for the DacPac analyzer package; it needs
+    // "runtime;build;native;contentfiles;analyzers;buildtransitive" to keep its SQL analyzers active.
     [InlineData(
         "<PackageReference Include=\"ErikEJ.DacFX.SqlServer.Rules\" Version=\"5.0.0\" PrivateAssets=\"all\" IncludeAssets=\"compile;runtime\" />"
-    )]
-    [InlineData(
-        "<PackageReference Include=\"ErikEJ.DacFX.TSQLSmellSCA\" Version=\"4.2.0\" PrivateAssets=\"all\" IncludeAssets=\"compile;runtime\" />"
     )]
     // "compile;runtime" is the wrong value for BenchmarkDotNet; it also needs "buildTransitive" to
     // keep the build step that applies NoInlining to [Benchmark] methods wired in.
