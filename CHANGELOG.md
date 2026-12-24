@@ -15,6 +15,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Changed
 ### Deprecated
 ### Removed
+- Removed deprecated ErikEJ.DacFX.TSQLSmellSCA from the include-assets overrides
 ### Deployment Changes
 
 <!--
