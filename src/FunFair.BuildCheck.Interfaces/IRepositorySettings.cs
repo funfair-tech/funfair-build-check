@@ -6,7 +6,7 @@ public interface IRepositorySettings : IFrameworkSettings
 
     public bool IsUnitTestBase { get; }
 
-    bool MustHaveEnumSourceGeneratorAnalyzerPackage { get; }
+    bool IsEnumSourceGeneratorSolution { get; }
 
     string SolutionDirectory { get; }
 }

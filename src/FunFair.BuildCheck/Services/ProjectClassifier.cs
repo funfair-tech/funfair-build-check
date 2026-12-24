@@ -17,7 +17,7 @@ internal sealed class ProjectClassifier : IProjectClassifier
         return HasNamedProject(projects: projects, projectName: "FunFair.Test.Common");
     }
 
-    public bool MustHaveEnumSourceGeneratorAnalyzerPackage(IReadOnlyList<SolutionProject> projects)
+    public bool IsEnumSourceGeneratorSolution(IReadOnlyList<SolutionProject> projects)
     {
         return HasNamedProject(projects: projects, projectName: "Credfeto.Enumeration.Source.Generation");
     }

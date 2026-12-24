@@ -146,7 +146,7 @@ internal static class Setup
         IRepositorySettings repositorySettings
     )
     {
-        return repositorySettings.MustHaveEnumSourceGeneratorAnalyzerPackage
+        return repositorySettings.IsEnumSourceGeneratorSolution
             ? services
             : services.AddProjectCheck<MustHaveEnumSourceGeneratorAnalyzerPackage>();
     }
