@@ -607,4 +607,31 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
 
         Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
     }
+
+    // ──────────────────────────────────────────────────────────────
+    // mustHave: false skips the check entirely
+    // ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task WhenPackageIsNotMandatoryAndIsMissingNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SomeOtherPackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<OptionalAnalyzerPackage> logger = new();
+        OptionalAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Empty(logger.Entries);
+    }
+
+    private sealed class OptionalAnalyzerPackage : MustHaveAnalyzerPackage
+    {
+        public OptionalAnalyzerPackage(ILogger<OptionalAnalyzerPackage> logger)
+            : base(packageId: "Optional.Analyzer.Package", mustHave: false, logger: logger) { }
+    }
 }
