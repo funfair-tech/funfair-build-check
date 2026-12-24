@@ -14,7 +14,6 @@ public static class PackageIncludeAssetsOverrides
     {
         ["BenchmarkDotNet"] = "compile;runtime;buildTransitive",
         ["ErikEJ.DacFX.SqlServer.Rules"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
-        ["ErikEJ.DacFX.TSQLSmellSCA"] = "runtime;build;native;contentfiles;analyzers;buildTransitive",
         ["LibGit2Sharp"] = "all",
         ["Microsoft.CodeAnalysis.CSharp"] = "compile;runtime;build;buildTransitive",
         ["Microsoft.CodeAnalysis.CSharp.Workspaces"] = "compile;runtime;build;buildTransitive",
