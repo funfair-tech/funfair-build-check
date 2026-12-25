@@ -403,9 +403,10 @@ public sealed class RunnerTests : TestBase
         [
             (Action<IProjectClassifier>)(
                 projectClassifier =>
-                    projectClassifier
-                        .MustHaveEnumSourceGeneratorAnalyzerPackage(Arg.Any<IReadOnlyList<SolutionProject>>())
-                        .Returns(true)
+                    MockProjectClassifierIsEnumSourceGeneratorSolution(
+                        projectClassifier,
+                        isEnumSourceGeneratorSolution: true
+                    )
             ),
         ];
         yield return
@@ -469,9 +470,106 @@ public sealed class RunnerTests : TestBase
         }
     }
 
+    [Theory]
+    [InlineData(false, "SomeOtherPackage", 1)]
+    [InlineData(false, "Credfeto.Enumeration.Source.Generation", 0)]
+    [InlineData(true, "SomeOtherPackage", 0)]
+    public async Task CheckAsyncRequiresEnumSourceGeneratorPackageOutsideTheGeneratorsOwnSolutionAsync(
+        bool isEnumSourceGeneratorSolution,
+        string packageId,
+        int expectedErrors
+    )
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            string slnxPath = Path.Combine(tempDir, "test.slnx");
+            await File.WriteAllTextAsync(
+                slnxPath,
+                "<Solution><Project Path=\"Proj.csproj\" /></Solution>",
+                this.CancellationToken()
+            );
+            await File.WriteAllTextAsync(
+                Path.Combine(tempDir, "Proj.csproj"),
+                $"<Project><ItemGroup><PackageReference Include=\"{packageId}\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime\" /></ItemGroup></Project>",
+                this.CancellationToken()
+            );
+
+            int result = await this.RunCheckAsync(
+                slnxPath,
+                configureProjectClassifier: projectClassifier =>
+                    MockProjectClassifierIsEnumSourceGeneratorSolution(
+                        projectClassifier,
+                        isEnumSourceGeneratorSolution: isEnumSourceGeneratorSolution
+                    ),
+                buildServiceProvider: KeepEnumSourceGeneratorCheckAndBuild
+            );
+
+            Assert.Equal(expected: expectedErrors, actual: result);
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task SetupProjectChecksRegistersEnumSourceGeneratorCheckOnlyOutsideTheGeneratorsOwnSolutionAsync(
+        bool isEnumSourceGeneratorSolution,
+        bool expectedRegistered
+    )
+    {
+        bool registered = !expectedRegistered;
+
+        await this.RunEmptySlnxCheckAsync(
+            configureProjectClassifier: projectClassifier =>
+                MockProjectClassifierIsEnumSourceGeneratorSolution(
+                    projectClassifier,
+                    isEnumSourceGeneratorSolution: isEnumSourceGeneratorSolution
+                ),
+            buildServiceProvider: CaptureRegistrationAndBuild
+        );
+
+        Assert.Equal(expected: expectedRegistered, actual: registered);
+
+        IServiceProvider CaptureRegistrationAndBuild(IServiceCollection services)
+        {
+            registered = services.Any(IsEnumSourceGeneratorCheck);
+
+            return StripChecksAndBuild(services);
+        }
+    }
+
     private static void MockProjectClassifierIsUnitTestBase(IProjectClassifier projectClassifier, bool isUnitTestBase)
     {
         projectClassifier.IsUnitTestBase(Arg.Any<IReadOnlyList<SolutionProject>>()).Returns(isUnitTestBase);
+    }
+
+    private static void MockProjectClassifierIsEnumSourceGeneratorSolution(
+        IProjectClassifier projectClassifier,
+        bool isEnumSourceGeneratorSolution
+    )
+    {
+        projectClassifier
+            .IsEnumSourceGeneratorSolution(Arg.Any<IReadOnlyList<SolutionProject>>())
+            .Returns(isEnumSourceGeneratorSolution);
+    }
+
+    private static bool IsEnumSourceGeneratorCheck(ServiceDescriptor descriptor)
+    {
+        return descriptor.ServiceType == typeof(IProjectCheck)
+            && descriptor.ImplementationType == typeof(MustHaveEnumSourceGeneratorAnalyzerPackage);
+    }
+
+    private static IServiceProvider KeepEnumSourceGeneratorCheckAndBuild(IServiceCollection services)
+    {
+        RemoveChecks(services, keep: IsEnumSourceGeneratorCheck);
+
+        return services.BuildServiceProvider();
     }
 
     private static IServiceProvider StripChecksAndBuild(IServiceCollection services)

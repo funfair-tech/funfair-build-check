@@ -8,5 +8,5 @@ public interface IProjectClassifier
 
     public bool IsUnitTestBase(IReadOnlyList<SolutionProject> projects);
 
-    bool MustHaveEnumSourceGeneratorAnalyzerPackage(IReadOnlyList<SolutionProject> projects);
+    bool IsEnumSourceGeneratorSolution(IReadOnlyList<SolutionProject> projects);
 }
