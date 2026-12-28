@@ -67,11 +67,9 @@ public abstract class HasAppropriateAnalysisPackages : IProjectCheck
         {
             foundAnalyzerPackage = true;
 
-            if (
-                !package.Attributes.TryGetValue(key: "PrivateAssets", out string? assets)
-                || string.IsNullOrWhiteSpace(assets)
-                || !StringComparer.Ordinal.Equals(x: assets, y: PACKAGE_PRIVATE_ASSETS)
-            )
+            string? assets = package.GetAttributeOrElement(attributeOrElementName: "PrivateAssets");
+
+            if (!ProjectValueHelpers.HasPrivateAssetsAll(assets))
             {
                 this._logger.DoesNotReferenceMustIncludePackageIdWithAPrivateAssetsAttribute(
                     projectName: projectName,
