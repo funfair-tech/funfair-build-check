@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 - MustHaveEnumSourceGeneratorAnalyzerPackage check is now always required
+- HasAppropriateAnalysisPackages accepts all valid PrivateAssets forms (case, lists, children) - #529
 ### Changed
 - Renamed IRepositorySettings/IProjectClassifier member to IsEnumSourceGeneratorSolution (breaking)
 ### Deprecated
