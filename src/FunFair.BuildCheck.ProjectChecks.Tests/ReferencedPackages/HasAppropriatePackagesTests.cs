@@ -85,6 +85,70 @@ public sealed class HasAppropriatePackagesTests : TestBase
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
     }
 
+    [Theory]
+    [InlineData("PrivateAssets=\"all\"", "")]
+    [InlineData("PrivateAssets=\"ALL\"", "")]
+    [InlineData("PrivateAssets=\"all;None\"", "")]
+    [InlineData("PrivateAssets=\"compile; All\"", "")]
+    [InlineData("", "<PrivateAssets>All</PrivateAssets>")]
+    [InlineData("", "<PrivateAssets>all</PrivateAssets>")]
+    public async Task WhenNSubstituteAnalyzerPrivateAssetsIncludesAllInAnyFormNoErrorIsLoggedAsync(
+        string attributes,
+        string childElements
+    )
+    {
+        ProjectContext project = BuildNSubstituteProjectWithAnalyzer(
+            attributes: attributes,
+            childElements: childElements
+        );
+
+        CapturingLogger<UsingNSubstituteMustIncludeAnalyzer> logger = new();
+        UsingNSubstituteMustIncludeAnalyzer check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    [Theory]
+    [InlineData("PrivateAssets=\"\"", "")]
+    [InlineData("PrivateAssets=\"None\"", "")]
+    [InlineData("PrivateAssets=\"compile;runtime\"", "")]
+    [InlineData("PrivateAssets=\"Allx\"", "")]
+    [InlineData("", "<PrivateAssets>None</PrivateAssets>")]
+    [InlineData("", "<PrivateAssets></PrivateAssets>")]
+    public async Task WhenNSubstituteAnalyzerPrivateAssetsDoesNotIncludeAllErrorIsLoggedAsync(
+        string attributes,
+        string childElements
+    )
+    {
+        ProjectContext project = BuildNSubstituteProjectWithAnalyzer(
+            attributes: attributes,
+            childElements: childElements
+        );
+
+        CapturingLogger<UsingNSubstituteMustIncludeAnalyzer> logger = new();
+        UsingNSubstituteMustIncludeAnalyzer check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    private static ProjectContext BuildNSubstituteProjectWithAnalyzer(string attributes, string childElements)
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"NSubstitute\" Version=\"5.0.0\" /><PackageReference Include=\"NSubstitute.Analyzers.CSharp\" Version=\"1.0.0\" "
+                + attributes
+                + ">"
+                + childElements
+                + "</PackageReference></ItemGroup></Project>"
+        );
+
+        return new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // UsingXUnitMustIncludeVisualStudioTestPlatform (HasAppropriateNonAnalysisPackages)
     // detect: xunit / mustInclude: Microsoft.NET.Test.Sdk
