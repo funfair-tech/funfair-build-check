@@ -5,7 +5,6 @@ using FunFair.BuildCheck.ProjectChecks.ReferencedPackages;
 using FunFair.BuildCheck.ProjectChecks.Tests.Helpers;
 using FunFair.Test.Common;
 using Microsoft.Extensions.Logging;
-using NSubstitute;
 using Xunit;
 
 namespace FunFair.BuildCheck.ProjectChecks.Tests.ReferencedPackages;
@@ -228,35 +227,12 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
     }
 
     // ──────────────────────────────────────────────────────────────
-    // MustHaveEnumSourceGeneratorAnalyzerPackage (conditional on repositorySettings)
+    // MustHaveEnumSourceGeneratorAnalyzerPackage  (packageId: "Credfeto.Enumeration.Source.Generation")
     // ──────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackageNotRequiredNoErrorIsLoggedAsync()
+    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackagePackageIsPresentWithCorrectAttributesNoErrorIsLoggedAsync()
     {
-        IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
-        repositorySettings.MustHaveEnumSourceGeneratorAnalyzerPackage.Returns(false);
-
-        XmlDocument doc = new();
-        doc.LoadXml(
-            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SomeOtherPackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
-        );
-        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
-
-        CapturingLogger<MustHaveEnumSourceGeneratorAnalyzerPackage> logger = new();
-        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(repositorySettings: repositorySettings, logger: logger);
-
-        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
-
-        Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
-    }
-
-    [Fact]
-    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackageRequiredAndPresentNoErrorIsLoggedAsync()
-    {
-        IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
-        repositorySettings.MustHaveEnumSourceGeneratorAnalyzerPackage.Returns(true);
-
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Credfeto.Enumeration.Source.Generation\" Version=\"1.0.0\" PrivateAssets=\"All\" ExcludeAssets=\"runtime\" /></ItemGroup></Project>"
@@ -264,7 +240,7 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustHaveEnumSourceGeneratorAnalyzerPackage> logger = new();
-        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(repositorySettings: repositorySettings, logger: logger);
+        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(logger: logger);
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -272,11 +248,8 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
     }
 
     [Fact]
-    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackageRequiredAndMissingErrorIsLoggedAsync()
+    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackagePackageIsMissingErrorIsLoggedAsync()
     {
-        IRepositorySettings repositorySettings = GetSubstitute<IRepositorySettings>();
-        repositorySettings.MustHaveEnumSourceGeneratorAnalyzerPackage.Returns(true);
-
         XmlDocument doc = new();
         doc.LoadXml(
             "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SomeOtherPackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
@@ -284,7 +257,41 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
         ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
 
         CapturingLogger<MustHaveEnumSourceGeneratorAnalyzerPackage> logger = new();
-        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(repositorySettings: repositorySettings, logger: logger);
+        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackagePackagePresentButMissingPrivateAssetsErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Credfeto.Enumeration.Source.Generation\" Version=\"1.0.0\" ExcludeAssets=\"runtime\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveEnumSourceGeneratorAnalyzerPackage> logger = new();
+        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task WhenMustHaveEnumSourceGeneratorAnalyzerPackagePackagePresentButMissingExcludeAssetsErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Credfeto.Enumeration.Source.Generation\" Version=\"1.0.0\" PrivateAssets=\"All\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<MustHaveEnumSourceGeneratorAnalyzerPackage> logger = new();
+        MustHaveEnumSourceGeneratorAnalyzerPackage check = new(logger: logger);
 
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
@@ -599,5 +606,32 @@ public sealed class MustHaveAnalyzerPackageTests : TestBase
         await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
 
         Assert.DoesNotContain(collection: logger.Entries, filter: e => e.Level == LogLevel.Error);
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // mustHave: false skips the check entirely
+    // ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task WhenPackageIsNotMandatoryAndIsMissingNoErrorIsLoggedAsync()
+    {
+        XmlDocument doc = new();
+        doc.LoadXml(
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"SomeOtherPackage\" Version=\"1.0.0\" /></ItemGroup></Project>"
+        );
+        ProjectContext project = new(Name: "Test.csproj", Folder: "/test", CsProjXml: doc);
+
+        CapturingLogger<OptionalAnalyzerPackage> logger = new();
+        OptionalAnalyzerPackage check = new(logger: logger);
+
+        await check.CheckAsync(project: project, cancellationToken: this.CancellationToken());
+
+        Assert.Empty(logger.Entries);
+    }
+
+    private sealed class OptionalAnalyzerPackage : MustHaveAnalyzerPackage
+    {
+        public OptionalAnalyzerPackage(ILogger<OptionalAnalyzerPackage> logger)
+            : base(packageId: "Optional.Analyzer.Package", mustHave: false, logger: logger) { }
     }
 }
